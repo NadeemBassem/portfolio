@@ -142,7 +142,7 @@ main,footer,.site-head{position:relative;z-index:2}
 @keyframes slide{from{transform:translateX(0)}to{transform:translateX(50%)}}
 
 /* ---------- sections ---------- */
-.section{max-width:var(--max);margin:0 auto;padding:clamp(70px,10vw,130px) clamp(18px,4vw,54px) 0}
+.section{max-width:var(--max);margin:0 auto;padding:clamp(70px,10vw,130px) clamp(18px,4vw,54px) 0;scroll-margin-top:88px}
 .section-head{display:flex;align-items:baseline;gap:16px;margin-bottom:34px}
 .section-head .index{
   font-size:12px;color:var(--olive);letter-spacing:.18em;font-weight:700;
