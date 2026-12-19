@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+<meta name="referrer" content="no-referrer">
+<title>ترتيب الشغل</title>
+<style>
+  :root{
+    --bg:#070a06; --panel:#12180f; --panel2:#171f13; --line:rgba(157,185,84,.18);
+    --olive:#9db954; --olive2:#c2d97f; --txt:#eef2e6; --muted:#9aa48c; --red:#e2674f; --ok:#7fc46b;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--txt);font-family:"Cairo","Tajawal",system-ui,-apple-system,"Segoe UI",sans-serif}
+  body{padding-bottom:60px}
+  a{color:var(--olive2)}
+  .bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    padding:12px 18px;background:rgba(7,10,6,.92);border-bottom:1px solid var(--line);backdrop-filter:blur(10px)}
+  .brand{font-weight:700;font-size:17px;letter-spacing:.2px}
+  .brand span{color:var(--olive);font-weight:400;font-size:13px;margin-inline-start:8px}
+  .spacer{flex:1}
+  button{font-family:inherit;font-size:14px;padding:9px 15px;border-radius:10px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--txt);cursor:pointer;transition:.2s}
+  button:hover{border-color:rgba(157,185,84,.45);background:#1d2718}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  button.primary{background:linear-gradient(180deg,#8fae4a,#6f8c34);border-color:#8fae4a;color:#0b1007;font-weight:700}
+  button.primary:hover{background:linear-gradient(180deg,#a3c257,#7f9f3c)}
+  button.ghost{background:transparent}
+  .status{margin:14px 18px 0;padding:11px 14px;border-radius:10px;font-size:14px;display:none}
+  .status.show{display:block}
+  .status.ok{background:rgba(127,196,107,.12);border:1px solid rgba(127,196,107,.45);color:#c9e8bd}
+  .status.err{background:rgba(226,103,79,.12);border:1px solid rgba(226,103,79,.45);color:#f3c3b8}
+  .status.info{background:rgba(157,185,84,.1);border:1px solid var(--line);color:var(--olive2)}
+  .tokbox{margin:14px 18px 0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+  .tokbox h2{margin:0 0 8px;font-size:15px}
+  .tokbox p{margin:0 0 10px;font-size:13px;color:var(--muted);line-height:1.7}
+  .tokrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  input[type=password],input[type=text]{flex:1;min-width:240px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);
+    background:#0d130a;color:var(--txt);font-family:inherit;font-size:14px;direction:ltr}
+  .tokstate{font-size:13px;color:var(--ok)}
+  main{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;padding:18px}
+  @media (max-width:820px){main{grid-template-columns:1fr}}
+  #projects{display:flex;flex-direction:column;gap:8px;position:sticky;top:70px;align-self:start}
+  .pbtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:start;padding:11px 13px;border-radius:11px;
+    border:1px solid var(--line);background:var(--panel);cursor:pointer;transition:.2s}
+  .pbtn:hover{background:var(--panel2)}
+  .pbtn.on{border-color:var(--olive);background:rgba(157,185,84,.12)}
+  .pbtn b{font-size:14px;font-weight:700}
+  .pbtn small{font-size:11.5px;color:var(--muted)}
+  .group{border:1px solid var(--line);border-radius:14px;background:var(--panel);margin-bottom:16px;overflow:hidden}
+  .group.drop{border-color:var(--olive);box-shadow:0 0 0 1px var(--olive) inset}
+  .ghead{display:flex;align-items:center;gap:10px;padding:11px 14px;background:var(--panel2);cursor:grab;border-bottom:1px solid var(--line)}
+  .ghead:active{cursor:grabbing}
+  .ghead h3{margin:0;font-size:14.5px;font-weight:700}
+  .ghead .cnt{font-size:12px;color:var(--muted);background:#0d130a;border:1px solid var(--line);padding:2px 8px;border-radius:99px}
+  .ghead .hint{font-size:11.5px;color:var(--muted);margin-inline-start:auto}
+  .gbody{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;padding:12px;min-height:86px}
+  .gbody:empty::after{content:"اسحب تصميمات هنا";color:#5c6650;font-size:12.5px;grid-column:1/-1;text-align:center;padding:22px 0}
+  .card{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#0d130a;cursor:grab;
+    aspect-ratio:1/1;display:flex;align-items:center;justify-content:center}
+  .card:active{cursor:grabbing}
+  .card img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;background:#0a0f08}
+  .card.dragging{opacity:.35}
+  .card.before::before,.card.after::after{content:"";position:absolute;top:0;bottom:0;width:3px;background:var(--olive2);z-index:2}
+  .card.before::before{right:-2px}
+  .card.after::after{left:-2px}
+  .card .no{position:absolute;top:4px;right:5px;font-size:10.5px;background:rgba(7,10,6,.78);border:1px solid var(--line);
+    border-radius:6px;padding:0 5px;color:var(--olive2)}
+  .card .mini{position:absolute;inset-inline:0;bottom:0;display:flex;justify-content:center;gap:4px;padding:4px;opacity:0;transition:.2s;
+    background:linear-gradient(0deg,rgba(7,10,6,.92),rgba(7,10,6,0))}
+  .card:hover .mini{opacity:1}
+  .mini button{padding:2px 7px;font-size:12px;line-height:1.4;border-radius:6px;background:rgba(23,31,19,.95)}
+  .ghead.ghover{outline:2px dashed var(--olive);outline-offset:-3px}
+  .foot{position:fixed;inset-inline:0;bottom:0;display:flex;gap:10px;align-items:center;padding:10px 18px;
+    background:rgba(7,10,6,.95);border-top:1px solid var(--line);backdrop-filter:blur(10px);font-size:13px;color:var(--muted)}
+  .foot .dirty{color:#e8c46a}
+  .empty{padding:26px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="brand">ترتيب الشغل <span>لوحة تحكم خاصة</span></div>
+  <div class="spacer"></div>
+  <button id="btnReload" class="ghost" type="button">إعادة تحميل</button>
+  <a id="btnView" href="https://nadeembassem.github.io/portfolio/" target="_blank" rel="noopener"><button type="button" class="ghost">شوف الموقع</button></a>
+  <button id="btnPublish" class="primary" type="button" disabled>نشر الترتيب</button>
+</div>
+
+<div id="status" class="status"></div>
+
+<div id="tokbox" class="tokbox">
+  <h2>توكن جيت هاب</h2>
+  <p>
+    الترتيب بيتحفظ في الريبو بالتوكن بتاعك، ومش بيتبعت لأي مكان غير <b>api.github.com</b>.
+    التوكن بيتخزن في المتصفح ده بس، ومش بيتكتب في الموقع ولا في الريبو.
+  </p>
+  <div class="tokrow">
+    <input id="tok" type="password" placeholder="ghp_... أو github_pat_..." autocomplete="off" spellcheck="false">
+    <button id="btnSaveTok" type="button">حفظ التوكن</button>
+    <button id="btnTest" type="button" class="ghost">اختبره</button>
+    <button id="btnClearTok" type="button" class="ghost">امسحه</button>
+  </div>
+  <p id="tokState" class="tokstate" style="margin-top:10px"></p>
+</div>
+
+<main>
+  <aside id="projects"></aside>
+  <section id="board"></section>
+</main>
+
+<div class="foot">
+  <span id="footInfo">جاهز</span>
+  <span class="spacer" style="flex:1"></span>
+  <span id="footDirty"></span>
+</div>
+
+<script src="data.js?v=6"></script>
+<script>
+(function () {
+  'use strict';
+
+  var OWNER = 'NadeemBassem', REPO = 'portfolio', BRANCH = 'main', PATH = 'order.json';
+  var API = 'https://api.github.com/repos/' + OWNER + '/' + REPO;
+  var TOKEN_KEY = 'pf-admin-token';
+
+  var PROJECTS = (window.PROJECTS || []).map(function (p, pi) {
+    return {
+      pi: pi, id: p.id, title: p.title, groups: p.galleries.map(function (g, gi) {
+        return { g: gi, h: g.h, items: g.items.map(function (it) { return { src: it[0], alt: it[1], size: it[2] || '' }; }) };
+      })
+    };
+  });
+
+  var state = { cur: 0, dirty: false };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function say(msg, kind) {
+    var el = $('status');
+    el.className = 'status show ' + (kind || 'info');
+    el.textContent = msg;
+    if (kind === 'ok') { clearTimeout(say._t); say._t = setTimeout(function () { el.className = 'status'; }, 9000); }
+  }
+  function markDirty(on) {
+    state.dirty = on;
+    $('footDirty').textContent = on ? 'فيه تغييرات مش منشورة' : '';
+    $('footDirty').className = on ? 'dirty' : '';
+    $('btnPublish').disabled = !on;
+  }
+
+  /* ---------- model from order.json ---------- */
+  function applyOrderToModel(order) {
+    if (!order || !order.projects) return;
+    PROJECTS.forEach(function (pr) {
+      var o = order.projects[pr.id];
+      if (!o || !o.groups || !o.groups.length) return;
+      var bySrc = {}, seen = {};
+      pr.groups.forEach(function (g) { g.items.forEach(function (it) { bySrc[it.src] = it; }); });
+      var out = [];
+      o.groups.forEach(function (og) {
+        var base = pr.groups[og.g];
+        if (!base) return;
+        var items = (og.items || []).map(function (s) {
+          if (seen[s]) return null; seen[s] = 1;
+          return bySrc[s] || null;
+        }).filter(Boolean);
+        if (!items.length) return;
+        out.push({ g: base.g, h: base.h, items: items });
+      });
+      pr.groups.forEach(function (g) {
+        var extra = g.items.filter(function (it) { return !seen[it.src]; });
+        if (!extra.length) return;
+        var t = out.filter(function (x) { return x.g === g.g; })[0];
+        if (t) t.items = t.items.concat(extra);
+        else out.push({ g: g.g, h: g.h, items: extra });
+      });
+      if (out.length) pr.groups = out;
+    });
+  }
+
+  function orderJson() {
+    var projects = {};
+    PROJECTS.forEach(function (pr) {
+      projects[pr.id] = {
+        groups: pr.groups.filter(function (g) { return g.items.length; }).map(function (g) {
+          return { g: g.g, items: g.items.map(function (it) { return it.src; }) };
+        })
+      };
+    });
+    return { version: 1, updated: new Date().toISOString(), projects: projects };
+  }
+
+  /* ---------- render ---------- */
+  function renderProjects() {
+    var el = $('projects');
+    el.innerHTML = PROJECTS.map(function (pr, i) {
+      var n = pr.groups.reduce(function (a, g) { return a + g.items.length; }, 0);
+      return '<button type="button" class="pbtn' + (i === state.cur ? ' on' : '') + '" data-i="' + i + '">' +
+        '<b>' + esc(pr.title.ar) + '</b><small>' + pr.groups.length + ' مجموعات · ' + n + ' تصميم</small></button>';
+    }).join('');
+    el.querySelectorAll('.pbtn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.cur = +b.getAttribute('data-i');
+        renderProjects(); renderBoard();
+      });
+    });
+  }
+
+  function renderBoard() {
+    var pr = PROJECTS[state.cur];
+    if (!pr) { $('board').innerHTML = '<div class="empty">مفيش مشاريع.</div>'; return; }
+    var html = pr.groups.map(function (g, gi) {
+      var cards = g.items.map(function (it, si) {
+        return '<div class="card" draggable="true" data-g="' + gi + '" data-s="' + si + '" title="' + esc(it.alt || it.src) + '">' +
+          '<img src="' + esc(it.src) + '" alt="" loading="lazy" draggable="false">' +
+          '<span class="no">' + (si + 1) + '</span>' +
+          '<span class="mini">' +
+            '<button type="button" data-act="up" title="قدّم">↑</button>' +
+            '<button type="button" data-act="down" title="أخّر">↓</button>' +
+            '<button type="button" data-act="next" title="انقل للمجموعة اللي بعدها">→</button>' +
+          '</span>' +
+        '</div>';
+      }).join('');
+      return '<section class="group" data-g="' + gi + '">' +
+        '<div class="ghead" draggable="true" data-g="' + gi + '">' +
+          '<h3>' + esc(g.h.ar) + '</h3>' +
+          '<span class="cnt">' + g.items.length + ' تصميم</span>' +
+          '<span class="hint">اسحب التصميم أو عنوان المجموعة</span>' +
+        '</div>' +
+        '<div class="gbody" data-g="' + gi + '">' + cards + '</div>' +
+      '</section>';
+    }).join('');
+    $('board').innerHTML = html;
+    wire();
+  }
+
+  /* ---------- drag & drop ---------- */
+  var drag = null;
+  function clearMarks() {
+    document.querySelectorAll('.card.before,.card.after').forEach(function (c) { c.classList.remove('before', 'after'); });
+    document.querySelectorAll('.group.drop').forEach(function (g) { g.classList.remove('drop'); });
+    document.querySelectorAll('.ghead.ghover').forEach(function (g) { g.classList.remove('ghover'); });
+  }
+
+  function moveItem(gi, si, toG, toIdx) {
+    var pr = PROJECTS[state.cur];
+    if (!pr) return;
+    var it = pr.groups[gi].items.splice(si, 1)[0];
+    if (!it) return;
+    if (gi === toG && toIdx > si) toIdx--;
+    if (toIdx < 0) toIdx = 0;
+    pr.groups[toG].items.splice(toIdx, 0, it);
+    markDirty(true); renderBoard();
+  }
+  function moveGroup(gi, toIdx) {
+    var pr = PROJECTS[state.cur];
+    var g = pr.groups.splice(gi, 1)[0];
+    if (!g) return;
+    if (toIdx > gi) toIdx--;
+    pr.groups.splice(toIdx, 0, g);
+    markDirty(true); renderBoard();
+  }
+
+  function wire() {
+    var board = $('board');
+    board.querySelectorAll('.card').forEach(function (card) {
+      card.addEventListener('dragstart', function (e) {
+        var g = +card.getAttribute('data-g'), s = +card.getAttribute('data-s');
+        drag = { type: 'item', g: g, s: s };
+        card.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+        try { e.dataTransfer.setData('text/plain', 'item'); } catch (err) {}
+      });
+      card.addEventListener('dragend', function () { card.classList.remove('dragging'); drag = null; clearMarks(); });
+      card.addEventListener('dragover', function (e) {
+        if (!drag || drag.type !== 'item') return;
+        e.preventDefault(); e.stopPropagation();
+        clearMarks();
+        var r = card.getBoundingClientRect();
+        var before = (e.clientX > r.left + r.width / 2);
+        card.classList.add(before ? 'before' : 'after');
+      });
+      card.addEventListener('drop', function (e) {
+        if (!drag || drag.type !== 'item') return;
+        e.preventDefault(); e.stopPropagation();
+        var g = +card.getAttribute('data-g'), s = +card.getAttribute('data-s');
+        var r = card.getBoundingClientRect();
+        var before = (e.clientX > r.left + r.width / 2);
+        clearMarks();
+        moveItem(drag.g, drag.s, g, before ? s : s + 1);
+      });
+      card.querySelectorAll('.mini button').forEach(function (b) {
+        b.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var pr = PROJECTS[state.cur];
+          var g = +card.getAttribute('data-g'), s = +card.getAttribute('data-s');
+          var act = b.getAttribute('data-act');
+          if (act === 'up' && s > 0) moveItem(g, s, g, s - 1);
+          else if (act === 'down' && s < pr.groups[g].items.length - 1) moveItem(g, s, g, s + 2);
+          else if (act === 'next') {
+            var to = (g + 1) % pr.groups.length;
+            moveItem(g, s, to, pr.groups[to].items.length);
+          }
+        });
+      });
+    });
+
+    board.querySelectorAll('.gbody').forEach(function (body) {
+      body.addEventListener('dragover', function (e) {
+        if (!drag || drag.type !== 'item') return;
+        e.preventDefault();
+        body.closest('.group').classList.add('drop');
+      });
+      body.addEventListener('dragleave', function () { body.closest('.group').classList.remove('drop'); });
+      body.addEventListener('drop', function (e) {
+        if (!drag || drag.type !== 'item') return;
+        e.preventDefault();
+        var g = +body.getAttribute('data-g');
+        var pr = PROJECTS[state.cur];
+        clearMarks();
+        moveItem(drag.g, drag.s, g, pr.groups[g].items.length);
+      });
+    });
+
+    board.querySelectorAll('.ghead').forEach(function (head) {
+      head.addEventListener('dragstart', function (e) {
+        drag = { type: 'group', g: +head.getAttribute('data-g') };
+        e.dataTransfer.effectAllowed = 'move';
+        try { e.dataTransfer.setData('text/plain', 'group'); } catch (err) {}
+      });
+      head.addEventListener('dragend', function () { drag = null; clearMarks(); });
+      head.addEventListener('dragover', function (e) {
+        if (!drag || drag.type !== 'group') return;
+        e.preventDefault(); e.stopPropagation();
+        clearMarks();
+        head.classList.add('ghover');
+      });
+      head.addEventListener('drop', function (e) {
+        if (!drag || drag.type !== 'group') return;
+        e.preventDefault(); e.stopPropagation();
+        var to = +head.getAttribute('data-g');
+        clearMarks();
+        if (to !== drag.g) moveGroup(drag.g, to);
+      });
+    });
+  }
+
+  /* ---------- token ---------- */
+  function token() { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } }
+  function setTokState(txt, ok) {
+    var el = $('tokState');
+    el.textContent = txt || '';
+    el.style.color = ok ? 'var(--ok)' : 'var(--muted)';
+  }
+  function refreshTokUI() {
+    var t = token();
+    $('tok').value = t ? '••••••••••••••••' : '';
+    if (t) setTokState('التوكن متسجل على المتصفح ده.', true);
+    else setTokState('مفيش توكن. من غير توكن مفيش حفظ ولا نشر.', false);
+  }
+
+  function gh(path, opts) {
+    var t = token();
+    if (!t) return Promise.reject(new Error('no-token'));
+    opts = opts || {};
+    opts.headers = Object.assign({
+      'Authorization': 'Bearer ' + t,
+      'Accept': 'application/vnd.github+json'
+    }, opts.headers || {});
+    return fetch(path.indexOf('http') === 0 ? path : API + path, opts);
+  }
+
+  function b64(str) {
+    var bytes = new TextEncoder().encode(str), bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  function testToken() {
+    if (!token()) { say('حط التوكن الأول.', 'err'); return Promise.resolve(false); }
+    say('بختبر التوكن…', 'info');
+    return gh('').then(function (r) {
+      if (r.status === 401) { say('التوكن غلط أو منتهي (401).', 'err'); return false; }
+      if (r.status === 403) { say('التوكن مالوش صلاحية على الريبو (403).', 'err'); return false; }
+      if (!r.ok) { say('الرد: ' + r.status, 'err'); return false; }
+      return r.json().then(function (j) {
+        var can = j.permissions && j.permissions.push;
+        say('التوكن شغال على ' + j.full_name + (can ? ' — عنده صلاحية كتابة ✓' : ' — بس من غير صلاحية كتابة ✗'), can ? 'ok' : 'err');
+        return !!can;
+      });
+    }).catch(function (e) { say('مش عارف أوصل لجيت هاب: ' + e.message, 'err'); return false; });
+  }
+
+  function publish() {
+    if (!token()) { say('حط التوكن الأول — من غير توكن مفيش حفظ.', 'err'); return; }
+    var json = JSON.stringify(orderJson(), null, 2);
+    $('btnPublish').disabled = true;
+    say('بنشر…', 'info');
+    gh('/contents/' + PATH + '?ref=' + BRANCH + '&t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) {
+        if (r.status === 404) return null;
+        if (r.status === 401) throw new Error('التوكن غلط (401)');
+        if (r.status === 403) throw new Error('مفيش صلاحية كتابة على الريبو (403)');
+        if (!r.ok) throw new Error('الرد: ' + r.status);
+        return r.json();
+      })
+      .then(function (cur) {
+        var body = { message: 'Update gallery order (admin)', content: b64(json), branch: BRANCH };
+        if (cur && cur.sha) body.sha = cur.sha;
+        return gh('/contents/' + PATH, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+      })
+      .then(function (r) {
+        if (r.status === 401) throw new Error('التوكن غلط (401)');
+        if (r.status === 403) throw new Error('مفيش صلاحية كتابة (403)');
+        if (r.status === 409) throw new Error('حصل تعارض — جرّب تنشر تاني');
+        if (!r.ok) return r.text().then(function (t) { throw new Error('الرد: ' + r.status + ' ' + t.slice(0, 120)); });
+        return r.json();
+      })
+      .then(function (j) {
+        markDirty(false);
+        say('تم النشر ✓ — الترتيب اتكتب في الريبو والموقع هيتحدث خلال دقيقة تقريبًا.', 'ok');
+        $('footInfo').textContent = 'آخر نشر: ' + new Date().toLocaleTimeString('ar-EG');
+      })
+      .catch(function (e) {
+        say('فشل النشر: ' + e.message, 'err');
+        markDirty(true);
+      });
+  }
+
+  /* ---------- boot ---------- */
+  $('btnSaveTok').addEventListener('click', function () {
+    var v = $('tok').value.trim();
+    if (!v || /^•+$/.test(v)) { say('اكتب التوكن.', 'err'); return; }
+    try { localStorage.setItem(TOKEN_KEY, v); } catch (e) {}
+    refreshTokUI();
+    testToken();
+  });
+  $('btnClearTok').addEventListener('click', function () {
+    try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+    refreshTokUI();
+    say('اتمسح من المتصفح.', 'info');
+  });
+  $('btnTest').addEventListener('click', testToken);
+  $('btnPublish').addEventListener('click', publish);
+  $('btnReload').addEventListener('click', function () { location.reload(); });
+
+  refreshTokUI();
+  renderProjects();
+  renderBoard();
+
+  fetch(PATH + '?t=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (o) {
+      if (!o) return;
+      applyOrderToModel(o);
+      renderProjects(); renderBoard();
+      if (o.updated) $('footInfo').textContent = 'آخر ترتيب منشور: ' + new Date(o.updated).toLocaleString('ar-EG');
+    })
+    .catch(function () {});
+})();
+</script>
+</body>
+</html>

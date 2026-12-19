@@ -403,7 +403,47 @@
     });
   }
 
+  /* ---------- order.json override (from admin page) ---------- */
+  function applyOrder(order) {
+    if (!order || !order.projects) return;
+    window.PROJECTS.forEach(function (p) {
+      var o = order.projects[p.id];
+      if (!o || !o.groups || !o.groups.length) return;
+      var bySrc = {}, seen = {};
+      p.galleries.forEach(function (g) { g.items.forEach(function (it) { bySrc[it[0]] = it; }); });
+      var out = [];
+      o.groups.forEach(function (og) {
+        var base = p.galleries[og.g];
+        if (!base) return;
+        var items = (og.items || []).map(function (s) {
+          if (seen[s]) return null; seen[s] = 1;
+          return bySrc[s] || null;
+        }).filter(Boolean);
+        if (!items.length) return;
+        out.push({ h: base.h, n: { ar: items.length + ' تصميم', en: items.length + ' designs' },
+          block: base.block, aspect: base.aspect, layout: base.layout, items: items });
+      });
+      p.galleries.forEach(function (g) {
+        var extra = g.items.filter(function (it) { return !seen[it[0]]; });
+        if (!extra.length) return;
+        var target = out.filter(function (x) { return x.h && x.h.ar === g.h.ar; })[0];
+        if (target) {
+          target.items = target.items.concat(extra);
+          target.n = { ar: target.items.length + ' تصميم', en: target.items.length + ' designs' };
+        } else {
+          out.push({ h: g.h, n: { ar: extra.length + ' تصميم', en: extra.length + ' designs' },
+            block: g.block, aspect: g.aspect, layout: g.layout, items: extra });
+        }
+      });
+      if (out.length) p.galleries = out;
+    });
+  }
+
   /* ---------- go ---------- */
   window.addEventListener('hashchange', function () { render(); });
   render();
+  fetch('order.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (o) { if (o && o.projects) { applyOrder(o); render(); } })
+    .catch(function () {});
 })();
