@@ -124,7 +124,8 @@
   function galleryHTML(g, pi) {
     var aspect = g.aspect || 'sq';
     var items = g.items.map(function (it, i) {
-      return '<figure class="shot ' + aspect + '" data-lb="' + pi + ':' + i + '">' +
+      var extra = it[2] ? ' ' + it[2] : '';
+      return '<figure class="shot ' + aspect + extra + '" data-lb="' + pi + ':' + i + '">' +
         '<img src="' + it[0] + '" alt="' + esc(it[1]) + '" loading="lazy">' +
       '</figure>';
     }).join('');

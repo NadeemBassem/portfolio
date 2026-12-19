@@ -217,17 +217,18 @@ html[dir=ltr] .card:hover .card-cta span{transform:translateX(5px)}
 .gallery-head{display:flex;align-items:baseline;gap:14px;margin-bottom:16px;flex-wrap:wrap}
 .gallery-head h3{font-size:clamp(17px,2.2vw,22px)}
 .gallery-head span{font-size:12.5px;color:var(--muted)}
-.grid{display:grid;gap:clamp(10px,1.6vw,18px)}
-.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
-.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
-.g-wide{grid-template-columns:1fr}
-.shot{position:relative;margin:0;overflow:hidden;border-radius:14px;cursor:zoom-in;
+.grid{column-gap:clamp(10px,1.6vw,18px)}
+.g4{columns:4}
+.g3{columns:3}
+.g2{columns:2}
+.g-wide{columns:1}
+.shot{position:relative;margin:0 0 clamp(10px,1.6vw,18px);overflow:hidden;border-radius:14px;cursor:zoom-in;
+  break-inside:avoid;-webkit-column-break-inside:avoid;
   border:1px solid var(--line-soft);background:var(--panel-solid);transition:.45s var(--ease)}
 .shot img{width:100%;height:auto;transition:transform .8s var(--ease)}
 .shot:hover{transform:translateY(-3px);border-color:rgba(157,185,84,.4);box-shadow:0 30px 50px -40px rgba(157,185,84,.9)}
 .shot:hover img{transform:scale(1.04)}
-.grid{align-items:start}
+.shot.wide{column-span:all}
 .tall{max-width:420px;justify-self:center;width:100%}
 
 .next{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;
@@ -268,15 +269,15 @@ html[dir=ltr] .card:hover .card-cta span{transform:translateX(5px)}
   .card{grid-template-columns:1fr}
   .about-grid{grid-template-columns:1fr}
   .proj-head{grid-template-columns:1fr;align-items:start}
-  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .g3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g4{columns:2}
+  .g3{columns:2}
   .section-head{flex-direction:column;align-items:flex-start}
   .section-head p{margin-inline-start:0;text-align:start}
 }
 @media (max-width:600px){
   .brand-txt span{display:none}
   .site-nav a{font-size:13px}
-  .g4,.g3,.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g4,.g3,.g2{columns:2}
   .hero-actions .btn{width:100%;justify-content:center}
   .contact-card{flex-direction:column;align-items:flex-start}
 }
