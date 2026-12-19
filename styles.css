@@ -268,6 +268,29 @@ main,footer,.site-head{position:relative;z-index:2}
 .service h3{font-size:18px;margin:12px 0 8px}
 .service p{color:var(--muted);font-size:14px}
 
+/* ---------- contact ---------- */
+.contact-card{
+  position:relative;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px;
+  padding:clamp(30px,5vw,60px) clamp(22px,4vw,54px);
+  border:1px solid var(--line);border-radius:var(--radius);
+  background:linear-gradient(160deg,rgba(24,32,19,.9),rgba(11,15,9,.85));
+  box-shadow:0 50px 90px -70px rgba(157,185,84,.9);
+}
+.contact-card::before{
+  content:"";position:absolute;inset:-40% 30% auto auto;width:420px;height:420px;
+  background:radial-gradient(circle,rgba(157,185,84,.22),transparent 70%);
+  pointer-events:none;
+}
+.contact-card h3{font-size:clamp(24px,3.2vw,34px);position:relative}
+.contact-card p{color:var(--muted);font-size:15.5px;max-width:52ch;position:relative}
+.wa-btn{position:relative;margin-top:6px;gap:10px}
+.wa-btn svg{flex:none}
+.wa-num{
+  position:relative;direction:ltr;font-weight:700;font-size:15px;
+  color:var(--olive-bright);letter-spacing:.06em;
+}
+
 /* ---------- footer ---------- */
 .site-foot{margin-top:clamp(70px,10vw,120px);border-top:1px solid var(--line-soft)}
 .foot-inner{
