@@ -122,6 +122,24 @@
 
   /* ---------- project page ---------- */
   function galleryHTML(g, pi) {
+    if (g.block) {
+      var runs = [], idx = 0;
+      g.items.forEach(function (it) {
+        var sz = it[2] || 'sq';
+        if (!runs.length || runs[runs.length - 1].sz !== sz) runs.push({ sz: sz, html: '' });
+        var i = idx++;
+        runs[runs.length - 1].html += '<figure class="shot ' + sz + '" data-lb="' + pi + ':' + i + '">' +
+          '<img src="' + it[0] + '" alt="' + esc(it[1]) + '" loading="lazy">' +
+        '</figure>';
+      });
+      var blocks = runs.map(function (r) {
+        return '<div class="grid gb ' + r.sz + ' stagger">' + r.html + '</div>';
+      }).join('');
+      return '<section class="gallery">' +
+        '<div class="gallery-head reveal"><h3>' + esc(pick(g.h)) + '</h3><span>' + esc(pick(g.n)) + '</span></div>' +
+        blocks +
+      '</section>';
+    }
     var aspect = g.aspect || 'sq';
     var items = g.items.map(function (it, i) {
       var extra = it[2] ? ' ' + it[2] : '';

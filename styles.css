@@ -229,6 +229,12 @@ html[dir=ltr] .card:hover .card-cta span{transform:translateX(5px)}
 .shot:hover{transform:translateY(-3px);border-color:rgba(157,185,84,.4);box-shadow:0 30px 50px -40px rgba(157,185,84,.9)}
 .shot:hover img{transform:scale(1.04)}
 .shot.wide{column-span:all}
+.grid.gb{display:grid;column-gap:clamp(10px,1.6vw,18px);row-gap:clamp(10px,1.6vw,18px);margin-bottom:clamp(20px,3.2vw,36px)}
+.grid.gb.sq,.grid.gb.pt{grid-template-columns:repeat(4,1fr)}
+.grid.gb.wd{grid-template-columns:1fr}
+.grid.gb .shot{margin:0;height:100%}
+.grid.gb .shot img{display:block}
+
 .tall{max-width:420px;justify-self:center;width:100%}
 
 .next{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;
@@ -271,6 +277,7 @@ html[dir=ltr] .card:hover .card-cta span{transform:translateX(5px)}
   .proj-head{grid-template-columns:1fr;align-items:start}
   .g4{columns:2}
   .g3{columns:2}
+  .grid.gb.sq,.grid.gb.pt{grid-template-columns:repeat(3,1fr)}
   .section-head{flex-direction:column;align-items:flex-start}
   .section-head p{margin-inline-start:0;text-align:start}
 }
@@ -278,6 +285,7 @@ html[dir=ltr] .card:hover .card-cta span{transform:translateX(5px)}
   .brand-txt span{display:none}
   .site-nav a{font-size:13px}
   .g4,.g3,.g2{columns:2}
+  .grid.gb.sq,.grid.gb.pt{grid-template-columns:repeat(2,1fr)}
   .hero-actions .btn{width:100%;justify-content:center}
   .contact-card{flex-direction:column;align-items:flex-start}
 }
