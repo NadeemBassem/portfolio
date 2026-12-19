@@ -241,9 +241,10 @@ main,footer,.site-head{position:relative;z-index:2}
 .grid-posts .shot{aspect-ratio:1/1}
 .grid-pair{grid-template-columns:repeat(2,minmax(0,420px));justify-content:start}
 .grid-pair .shot{aspect-ratio:1/1}
-.grid-mixed{grid-template-columns:1.75fr 1fr;align-items:start}
+.grid-mixed{grid-template-columns:1fr;gap:clamp(16px,2vw,24px)}
 .grid-mixed .shot{aspect-ratio:auto}
 .grid-mixed .shot img{height:auto}
+.grid-mixed .shot:last-child{max-width:min(400px,100%);justify-self:center}
 .case-card + .case-card{margin-top:clamp(22px,3vw,34px)}
 
 /* ---------- about ---------- */
