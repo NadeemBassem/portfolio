@@ -239,6 +239,12 @@ main,footer,.site-head{position:relative;z-index:2}
 .shot.tall{aspect-ratio:4/5}
 .shot.portrait{aspect-ratio:9/16}
 .grid-posts .shot{aspect-ratio:1/1}
+.grid-pair{grid-template-columns:repeat(2,minmax(0,420px));justify-content:start}
+.grid-pair .shot{aspect-ratio:1/1}
+.grid-mixed{grid-template-columns:1.75fr 1fr;align-items:start}
+.grid-mixed .shot{aspect-ratio:auto}
+.grid-mixed .shot img{height:auto}
+.case-card + .case-card{margin-top:clamp(22px,3vw,34px)}
 
 /* ---------- about ---------- */
 .about{display:grid;grid-template-columns:1.4fr .85fr;gap:clamp(28px,4vw,60px);align-items:start}
@@ -341,6 +347,7 @@ main,footer,.site-head{position:relative;z-index:2}
   .about{grid-template-columns:1fr}
   .grid-boards{grid-template-columns:repeat(2,1fr)}
   .grid-posts{grid-template-columns:repeat(2,1fr)}
+  .grid-mixed{grid-template-columns:1fr}
   .nav{display:none}
   .services{grid-template-columns:1fr}
 }
