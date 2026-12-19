@@ -90,6 +90,15 @@
         '</div>' +
       '</div></section>' +
       marqueeHTML() +
+      '<section class="section" id="services"><div class="wrap">' +
+        '<div class="section-head reveal"><span class="idx">' + t('svcIdx') + '</span><h2>' + esc(t('svcTitle')) + '</h2></div>' +
+        '<p class="svc-lead reveal">' + esc(t('svcLead')) + '</p>' +
+        '<ul class="svc-list stagger">' + t('svcItems').map(function (x, i) {
+          return '<li class="reveal"><span class="n">0' + (i + 1) + '</span>' + esc(x) + '</li>';
+        }).join('') + '</ul>' +
+        '<div class="svc-cta reveal"><span>' + esc(t('svcCta')) + '</span>' +
+          '<a class="btn btn-primary" href="#/" data-sec="work">' + esc(t('svcBtn')) + '</a></div>' +
+      '</div></section>' +
       '<section class="section" id="work"><div class="wrap">' +
         '<div class="section-head reveal"><span class="idx">' + t('workIdx') + '</span><h2>' + esc(t('workTitle')) + '</h2><p>' + esc(t('workSub')) + '</p></div>' +
         '<div class="cards">' + window.PROJECTS.map(cardHTML).join('') + '</div>' +
@@ -255,44 +264,65 @@
     var view = app.querySelector('[data-marquee]');
     var track = view.querySelector('.marquee-track');
     var half = 0;
-    function measure() { half = track.scrollWidth / 2; }
+    function measure() { half = track.scrollWidth / 2 || 1; }
     measure();
     window.addEventListener('resize', measure);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+    setTimeout(measure, 600);
 
-    var paused = false, dragging = false, startX = 0, startScroll = 0, resumeAt = 0;
-    var speed = 0.45; // px per frame
+    var dragging = false, startX = 0, startScroll = 0, resumeAt = 0, pos = 0;
+    var speed = 0.6; // px per frame
 
     view.addEventListener('pointerdown', function (e) {
-      dragging = true; paused = true;
+      dragging = true;
       view.classList.add('is-dragging');
       startX = e.clientX; startScroll = view.scrollLeft;
-      view.setPointerCapture(e.pointerId);
+      try { view.setPointerCapture(e.pointerId); } catch (err) {}
     });
     view.addEventListener('pointermove', function (e) {
       if (!dragging) return;
+      e.preventDefault();
       view.scrollLeft = startScroll - (e.clientX - startX);
     });
     function endDrag() {
       if (!dragging) return;
-      dragging = false; view.classList.remove('is-dragging');
-      resumeAt = performance.now() + 1800;
+      dragging = false;
+      view.classList.remove('is-dragging');
+      pos = view.scrollLeft;
+      resumeAt = performance.now() + 1600;
     }
     view.addEventListener('pointerup', endDrag);
     view.addEventListener('pointercancel', endDrag);
     view.addEventListener('pointerleave', endDrag);
-    view.addEventListener('wheel', function () { resumeAt = performance.now() + 2500; }, { passive: true });
+    view.addEventListener('wheel', function () {
+      resumeAt = performance.now() + 2200;
+      pos = view.scrollLeft;
+    }, { passive: true });
+    view.addEventListener('touchstart', function () {
+      pos = view.scrollLeft;
+    }, { passive: true });
 
-    function frame() {
-      if (window.SITE && track.isConnected) {
-        if (!dragging && performance.now() > resumeAt) {
-          view.scrollLeft += speed;
+    var last = performance.now();
+    function tick() {
+      if (!track.isConnected) { clearInterval(timer); return; }
+      var now = performance.now();
+      var dt = Math.min(now - last, 80);
+      last = now;
+      if (!dragging) {
+        if (now > resumeAt) {
+          pos += speed * (dt / 16.67);
+          if (half > 0) {
+            if (pos >= half) pos -= half;
+            if (pos < 0) pos += half;
+          }
+          view.scrollLeft = pos;
+        } else {
+          pos = view.scrollLeft;
         }
-        if (view.scrollLeft >= half) view.scrollLeft -= half;
-        if (view.scrollLeft < 0) view.scrollLeft += half;
-        requestAnimationFrame(frame);
       }
     }
-    requestAnimationFrame(frame);
+    pos = view.scrollLeft;
+    var timer = setInterval(tick, 16);
   }
 
   /* ---------- lightbox ---------- */
