@@ -1,468 +1,705 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
-<meta name="referrer" content="no-referrer">
-<title>ترتيب الشغل</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة التحكم — البورتفوليو</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --bg:#070a06; --panel:#12180f; --panel2:#171f13; --line:rgba(157,185,84,.18);
-    --olive:#9db954; --olive2:#c2d97f; --txt:#eef2e6; --muted:#9aa48c; --red:#e2674f; --ok:#7fc46b;
-  }
-  *{box-sizing:border-box}
-  html,body{margin:0;background:var(--bg);color:var(--txt);font-family:"Cairo","Tajawal",system-ui,-apple-system,"Segoe UI",sans-serif}
-  body{padding-bottom:60px}
-  a{color:var(--olive2)}
-  .bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
-    padding:12px 18px;background:rgba(7,10,6,.92);border-bottom:1px solid var(--line);backdrop-filter:blur(10px)}
-  .brand{font-weight:700;font-size:17px;letter-spacing:.2px}
-  .brand span{color:var(--olive);font-weight:400;font-size:13px;margin-inline-start:8px}
-  .spacer{flex:1}
-  button{font-family:inherit;font-size:14px;padding:9px 15px;border-radius:10px;border:1px solid var(--line);
-    background:var(--panel2);color:var(--txt);cursor:pointer;transition:.2s}
-  button:hover{border-color:rgba(157,185,84,.45);background:#1d2718}
-  button:disabled{opacity:.45;cursor:not-allowed}
-  button.primary{background:linear-gradient(180deg,#8fae4a,#6f8c34);border-color:#8fae4a;color:#0b1007;font-weight:700}
-  button.primary:hover{background:linear-gradient(180deg,#a3c257,#7f9f3c)}
-  button.ghost{background:transparent}
-  .status{margin:14px 18px 0;padding:11px 14px;border-radius:10px;font-size:14px;display:none}
-  .status.show{display:block}
-  .status.ok{background:rgba(127,196,107,.12);border:1px solid rgba(127,196,107,.45);color:#c9e8bd}
-  .status.err{background:rgba(226,103,79,.12);border:1px solid rgba(226,103,79,.45);color:#f3c3b8}
-  .status.info{background:rgba(157,185,84,.1);border:1px solid var(--line);color:var(--olive2)}
-  .tokbox{margin:14px 18px 0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
-  .tokbox h2{margin:0 0 8px;font-size:15px}
-  .tokbox p{margin:0 0 10px;font-size:13px;color:var(--muted);line-height:1.7}
-  .tokrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-  input[type=password],input[type=text]{flex:1;min-width:240px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);
-    background:#0d130a;color:var(--txt);font-family:inherit;font-size:14px;direction:ltr}
-  .tokstate{font-size:13px;color:var(--ok)}
-  main{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;padding:18px}
-  @media (max-width:820px){main{grid-template-columns:1fr}}
-  #projects{display:flex;flex-direction:column;gap:8px;position:sticky;top:70px;align-self:start}
-  .pbtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:start;padding:11px 13px;border-radius:11px;
-    border:1px solid var(--line);background:var(--panel);cursor:pointer;transition:.2s}
-  .pbtn:hover{background:var(--panel2)}
-  .pbtn.on{border-color:var(--olive);background:rgba(157,185,84,.12)}
-  .pbtn b{font-size:14px;font-weight:700}
-  .pbtn small{font-size:11.5px;color:var(--muted)}
-  .group{border:1px solid var(--line);border-radius:14px;background:var(--panel);margin-bottom:16px;overflow:hidden}
-  .group.drop{border-color:var(--olive);box-shadow:0 0 0 1px var(--olive) inset}
-  .ghead{display:flex;align-items:center;gap:10px;padding:11px 14px;background:var(--panel2);cursor:grab;border-bottom:1px solid var(--line)}
-  .ghead:active{cursor:grabbing}
-  .ghead h3{margin:0;font-size:14.5px;font-weight:700}
-  .ghead .cnt{font-size:12px;color:var(--muted);background:#0d130a;border:1px solid var(--line);padding:2px 8px;border-radius:99px}
-  .ghead .hint{font-size:11.5px;color:var(--muted);margin-inline-start:auto}
-  .gbody{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;padding:12px;min-height:86px}
-  .gbody:empty::after{content:"اسحب تصميمات هنا";color:#5c6650;font-size:12.5px;grid-column:1/-1;text-align:center;padding:22px 0}
-  .card{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#0d130a;cursor:grab;
-    aspect-ratio:1/1;display:flex;align-items:center;justify-content:center}
-  .card:active{cursor:grabbing}
-  .card img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;background:#0a0f08}
-  .card.dragging{opacity:.35}
-  .card.before::before,.card.after::after{content:"";position:absolute;top:0;bottom:0;width:3px;background:var(--olive2);z-index:2}
-  .card.before::before{right:-2px}
-  .card.after::after{left:-2px}
-  .card .no{position:absolute;top:4px;right:5px;font-size:10.5px;background:rgba(7,10,6,.78);border:1px solid var(--line);
-    border-radius:6px;padding:0 5px;color:var(--olive2)}
-  .card .mini{position:absolute;inset-inline:0;bottom:0;display:flex;justify-content:center;gap:4px;padding:4px;opacity:0;transition:.2s;
-    background:linear-gradient(0deg,rgba(7,10,6,.92),rgba(7,10,6,0))}
-  .card:hover .mini{opacity:1}
-  .mini button{padding:2px 7px;font-size:12px;line-height:1.4;border-radius:6px;background:rgba(23,31,19,.95)}
-  .ghead.ghover{outline:2px dashed var(--olive);outline-offset:-3px}
-  .foot{position:fixed;inset-inline:0;bottom:0;display:flex;gap:10px;align-items:center;padding:10px 18px;
-    background:rgba(7,10,6,.95);border-top:1px solid var(--line);backdrop-filter:blur(10px);font-size:13px;color:var(--muted)}
-  .foot .dirty{color:#e8c46a}
-  .empty{padding:26px;color:var(--muted);font-size:14px}
+:root{
+  --bg:#070a06; --bg2:#0d1109; --bg3:#131a0f; --line:#232c1a; --line2:#2f3a22;
+  --tx:#e8ecdf; --tx2:#a9b39c; --tx3:#6f7a63;
+  --ol:#a8bb62; --ol2:#8ea24c; --olbg:rgba(168,187,98,.12);
+  --red:#e0685f; --redbg:rgba(224,104,95,.12);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--tx);font-family:Cairo,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{font-size:14px;line-height:1.5}
+button,input,select,textarea{font-family:inherit;font-size:13px;color:var(--tx)}
+button{cursor:pointer;border:1px solid var(--line2);background:var(--bg3);color:var(--tx);border-radius:8px;padding:7px 12px;transition:.15s}
+button:hover{border-color:var(--ol2);color:#fff}
+button:disabled{opacity:.4;cursor:not-allowed}
+.btn-ol{background:var(--ol);border-color:var(--ol);color:#0a0d07;font-weight:700}
+.btn-ol:hover{background:#b8cc70;color:#0a0d07}
+.btn-danger{color:var(--red);border-color:rgba(224,104,95,.4)}
+.btn-danger:hover{background:var(--redbg);border-color:var(--red);color:#ff9a92}
+.btn-sm{padding:3px 8px;font-size:12px;border-radius:6px}
+input[type=text],input[type=password],textarea,select{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;width:100%;outline:none;transition:.15s}
+input[type=text]:focus,input[type=password]:focus,textarea:focus,select:focus{border-color:var(--ol2);background:#0f140b}
+textarea{resize:vertical;line-height:1.6}
+a{color:var(--ol)}
+
+/* header */
+header{position:sticky;top:0;z-index:40;background:rgba(7,10,6,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ol);box-shadow:0 0 10px var(--ol)}
+.spacer{flex:1}
+#status{font-size:12px;color:var(--tx3);display:flex;align-items:center;gap:6px}
+#status.dirty{color:#e6c06a}
+#status.ok{color:var(--ol)}
+.keywrap{display:flex;align-items:center;gap:6px}
+.keywrap input{width:200px;font-size:12px;padding:6px 9px}
+.hint{font-size:11.5px;color:var(--tx3)}
+
+/* layout */
+main{display:grid;grid-template-columns:260px 1fr;min-height:calc(100vh - 58px)}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+aside{border-left:1px solid var(--line);padding:12px;background:var(--bg2)}
+aside h3{margin:4px 0 10px;font-size:12px;color:var(--tx3);font-weight:600;letter-spacing:.02em}
+.plist{display:flex;flex-direction:column;gap:6px}
+.pitem{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;cursor:pointer;background:var(--bg3)}
+.pitem:hover{border-color:var(--line2)}
+.pitem.on{border-color:var(--ol2);background:var(--olbg)}
+.pitem .nm{flex:1;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pitem .ct{font-size:11px;color:var(--tx3)}
+section{padding:16px 18px 60px;min-width:0}
+.ed-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+.ed-head h2{margin:2px 0 0;font-size:20px}
+.ed-id{font-size:11px;color:var(--tx3);letter-spacing:.04em}
+.card{border:1px solid var(--line);border-radius:12px;background:var(--bg2);padding:14px;margin-bottom:14px}
+.card>h4{margin:0 0 12px;font-size:13px;color:var(--ol);font-weight:700;display:flex;align-items:center;gap:8px}
+.card>h4 .spacer{flex:1}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:1100px){.fields{grid-template-columns:1fr}}
+.bi{border:1px solid var(--line);border-radius:9px;padding:8px 9px;background:var(--bg3)}
+.bi-l{display:block;font-size:11px;color:var(--tx3);margin-bottom:6px;font-weight:600}
+.bi-f{display:flex;align-items:flex-start;gap:6px;margin-bottom:4px}
+.bi-f:last-child{margin-bottom:0}
+.bi-t{font-size:10px;color:var(--tx3);min-width:18px;padding-top:9px;text-align:center}
+.grp{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;background:var(--bg3)}
+.grp.on{border-color:var(--ol2)}
+.grp-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.grp-name{display:flex;gap:6px;flex:1;min-width:220px}
+.grp-name input{font-size:12.5px;padding:6px 9px}
+.grp .ct{font-size:11.5px;color:var(--tx3);white-space:nowrap}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.dcard{border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--bg3);display:flex;flex-direction:column}
+.dcard img{width:100%;height:110px;object-fit:cover;display:block;background:#000}
+.dcard .body{padding:6px;display:flex;flex-direction:column;gap:5px}
+.dcard input{font-size:11.5px;padding:5px 7px}
+.dcard select{font-size:11px;padding:4px 6px}
+.dcard .row{display:flex;gap:4px}
+.dcard .row button{flex:1;padding:3px 0;font-size:11px}
+.addbox{border:1px dashed var(--line2);border-radius:10px;padding:12px;margin-top:12px;background:rgba(168,187,98,.04)}
+.addbox .grid{display:grid;grid-template-columns:1.4fr 1fr .8fr auto;gap:8px;align-items:end}
+@media (max-width:800px){.addbox .grid{grid-template-columns:1fr}}
+.lbl{font-size:11px;color:var(--tx3);display:block;margin-bottom:4px;font-weight:600}
+.prev{display:flex;gap:10px;align-items:center;margin-top:9px;font-size:11.5px;color:var(--tx3)}
+.prev img{height:64px;border-radius:6px;border:1px solid var(--line)}
+.warn{background:rgba(230,192,106,.1);border:1px solid rgba(230,192,106,.35);color:#e6c06a;border-radius:8px;padding:7px 10px;font-size:12px;margin-top:8px}
+.appr{border:1px solid var(--line);border-radius:9px;padding:9px;margin-bottom:7px;background:var(--bg3)}
+.appr .row{display:flex;gap:6px;margin-top:5px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translate(-50%,80px);background:#10160c;border:1px solid var(--line2);color:var(--tx);padding:10px 18px;border-radius:10px;font-size:13px;z-index:100;opacity:0;transition:.25s;pointer-events:none;box-shadow:0 8px 30px rgba(0,0,0,.6);max-width:90vw}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.ok{border-color:var(--ol2)} #toast.bad{border-color:var(--red);color:#ffb0a9}
+#gate{position:fixed;inset:0;z-index:90;background:rgba(7,10,6,.96);display:flex;align-items:center;justify-content:center;padding:20px}
+#gate .box{max-width:420px;width:100%;border:1px solid var(--line2);border-radius:14px;background:var(--bg2);padding:22px}
+#gate h2{margin:0 0 6px;font-size:17px}
+#gate p{margin:0 0 14px;font-size:12.5px;color:var(--tx2);line-height:1.7}
+#gate .row{display:flex;gap:8px}
+.hide{display:none!important}
+.busy{opacity:.55;pointer-events:none}
 </style>
 </head>
 <body>
 
-<div class="bar">
-  <div class="brand">ترتيب الشغل <span>لوحة تحكم خاصة</span></div>
+<header>
+  <div class="brand"><span class="dot"></span> لوحة التحكم</div>
+  <div id="status">جاهز</div>
   <div class="spacer"></div>
-  <button id="btnReload" class="ghost" type="button">إعادة تحميل</button>
-  <a id="btnView" href="https://nadeembassem.github.io/portfolio/" target="_blank" rel="noopener"><button type="button" class="ghost">شوف الموقع</button></a>
-  <button id="btnPublish" class="primary" type="button" disabled>نشر الترتيب</button>
-</div>
-
-<div id="status" class="status"></div>
-
-<div id="tokbox" class="tokbox">
-  <h2>توكن جيت هاب</h2>
-  <p>
-    الترتيب بيتحفظ في الريبو بالتوكن بتاعك، ومش بيتبعت لأي مكان غير <b>api.github.com</b>.
-    التوكن بيتخزن في المتصفح ده بس، ومش بيتكتب في الموقع ولا في الريبو.
-  </p>
-  <div class="tokrow">
-    <input id="tok" type="password" placeholder="ghp_... أو github_pat_..." autocomplete="off" spellcheck="false">
-    <button id="btnSaveTok" type="button">حفظ التوكن</button>
-    <button id="btnTest" type="button" class="ghost">اختبره</button>
-    <button id="btnClearTok" type="button" class="ghost">امسحه</button>
+  <div class="keywrap">
+    <input id="token" type="password" placeholder="المفتاح (token)" autocomplete="off">
+    <button id="saveKey" class="btn-sm">حفظ المفتاح</button>
+    <button id="clearKey" class="btn-sm btn-danger hide">مسح</button>
   </div>
-  <p id="tokState" class="tokstate" style="margin-top:10px"></p>
-</div>
+  <button id="reload" title="إعادة تحميل المحتوى من الموقع">↻ تحديث</button>
+  <button id="backup" title="تحميل نسخة من المحتوى الحالي">⤓ نسخة</button>
+  <button id="save" class="btn-ol">نشر التعديلات</button>
+</header>
 
 <main>
-  <aside id="projects"></aside>
-  <section id="board"></section>
+  <aside>
+    <h3>المشاريع</h3>
+    <div class="plist" id="plist"></div>
+    <div style="margin-top:10px"><button id="addProject" style="width:100%">＋ مشروع جديد</button></div>
+    <div class="hint" style="margin-top:14px;line-height:1.8">
+      كل تعديل بيتحفظ على الموقع للناس كلها بعد ما تدوس «نشر التعديلات».<br>
+      من غير المفتاح مفيش أي حاجة بتتحفظ.
+    </div>
+  </aside>
+  <section id="editor"></section>
 </main>
 
-<div class="foot">
-  <span id="footInfo">جاهز</span>
-  <span class="spacer" style="flex:1"></span>
-  <span id="footDirty"></span>
+<div id="gate" class="hide">
+  <div class="box">
+    <h2>محتاج المفتاح</h2>
+    <p>عشان تعدّل أو تنشر، لازم مفتاح الدخول (GitHub token) الخاص بالموقع. المفتاح بيتخزن على الجهاز ده بس.</p>
+    <div class="row">
+      <input id="gateToken" type="password" placeholder="الصق المفتاح" autocomplete="off">
+      <button id="gateOk" class="btn-ol">دخول</button>
+    </div>
+  </div>
 </div>
 
-<script src="data.js?v=6"></script>
+<div id="toast"></div>
+
 <script>
 (function () {
   'use strict';
+  var REPO = 'NadeemBassem/portfolio';
+  var BRANCH = 'main';
+  var LSK = 'pf-admin-token';
 
-  var OWNER = 'NadeemBassem', REPO = 'portfolio', BRANCH = 'main', PATH = 'order.json';
-  var API = 'https://api.github.com/repos/' + OWNER + '/' + REPO;
-  var TOKEN_KEY = 'pf-admin-token';
+  var S = {
+    token: localStorage.getItem(LSK) || '',
+    content: null,
+    sel: 0,
+    gi: 0,
+    dirty: false,
+    dead: [],
+    busy: false
+  };
 
-  var PROJECTS = (window.PROJECTS || []).map(function (p, pi) {
-    return {
-      pi: pi, id: p.id, title: p.title, groups: p.galleries.map(function (g, gi) {
-        return { g: gi, h: g.h, items: g.items.map(function (it) { return { src: it[0], alt: it[1], size: it[2] || '' }; }) };
-      })
-    };
-  });
+  function $(s, r) { return (r || document).querySelector(s); }
+  function el(t, c, h) { var n = document.createElement(t); if (c) n.className = c; if (h != null) n.innerHTML = h; return n; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
-  var state = { cur: 0, dirty: false };
-
-  function $(id) { return document.getElementById(id); }
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function say(msg, kind) {
-    var el = $('status');
-    el.className = 'status show ' + (kind || 'info');
-    el.textContent = msg;
-    if (kind === 'ok') { clearTimeout(say._t); say._t = setTimeout(function () { el.className = 'status'; }, 9000); }
-  }
-  function markDirty(on) {
-    state.dirty = on;
-    $('footDirty').textContent = on ? 'فيه تغييرات مش منشورة' : '';
-    $('footDirty').className = on ? 'dirty' : '';
-    $('btnPublish').disabled = !on;
+  var toastT;
+  function toast(msg, kind) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.className = 'show ' + (kind || '');
+    clearTimeout(toastT);
+    toastT = setTimeout(function () { t.className = ''; }, kind === 'bad' ? 6000 : 3600);
   }
 
-  /* ---------- model from order.json ---------- */
-  function applyOrderToModel(order) {
-    if (!order || !order.projects) return;
-    PROJECTS.forEach(function (pr) {
-      var o = order.projects[pr.id];
-      if (!o || !o.groups || !o.groups.length) return;
-      var bySrc = {}, seen = {};
-      pr.groups.forEach(function (g) { g.items.forEach(function (it) { bySrc[it.src] = it; }); });
-      var out = [];
-      o.groups.forEach(function (og) {
-        var base = pr.groups[og.g];
-        if (!base) return;
-        var items = (og.items || []).map(function (s) {
-          if (seen[s]) return null; seen[s] = 1;
-          return bySrc[s] || null;
-        }).filter(Boolean);
-        if (!items.length) return;
-        out.push({ g: base.g, h: base.h, items: items });
-      });
-      pr.groups.forEach(function (g) {
-        var extra = g.items.filter(function (it) { return !seen[it.src]; });
-        if (!extra.length) return;
-        var t = out.filter(function (x) { return x.g === g.g; })[0];
-        if (t) t.items = t.items.concat(extra);
-        else out.push({ g: g.g, h: g.h, items: extra });
-      });
-      if (out.length) pr.groups = out;
-    });
+  function setStatus() {
+    var s = $('#status');
+    if (S.busy) { s.className = ''; s.textContent = 'بيتحفظ…'; return; }
+    if (!S.token) { s.className = 'dirty'; s.textContent = 'من غير مفتاح — التعديل مش هيتحفظ'; return; }
+    if (S.dirty) { s.className = 'dirty'; s.textContent = '● فيه تعديلات مش منشورة'; return; }
+    s.className = 'ok'; s.textContent = 'منشور ومتزامن';
   }
+  function markDirty() { S.dirty = true; setStatus(); }
 
-  function orderJson() {
-    var projects = {};
-    PROJECTS.forEach(function (pr) {
-      projects[pr.id] = {
-        groups: pr.groups.filter(function (g) { return g.items.length; }).map(function (g) {
-          return { g: g.g, items: g.items.map(function (it) { return it.src; }) };
-        })
-      };
-    });
-    return { version: 1, updated: new Date().toISOString(), projects: projects };
-  }
-
-  /* ---------- render ---------- */
-  function renderProjects() {
-    var el = $('projects');
-    el.innerHTML = PROJECTS.map(function (pr, i) {
-      var n = pr.groups.reduce(function (a, g) { return a + g.items.length; }, 0);
-      return '<button type="button" class="pbtn' + (i === state.cur ? ' on' : '') + '" data-i="' + i + '">' +
-        '<b>' + esc(pr.title.ar) + '</b><small>' + pr.groups.length + ' مجموعات · ' + n + ' تصميم</small></button>';
-    }).join('');
-    el.querySelectorAll('.pbtn').forEach(function (b) {
-      b.addEventListener('click', function () {
-        state.cur = +b.getAttribute('data-i');
-        renderProjects(); renderBoard();
-      });
-    });
-  }
-
-  function renderBoard() {
-    var pr = PROJECTS[state.cur];
-    if (!pr) { $('board').innerHTML = '<div class="empty">مفيش مشاريع.</div>'; return; }
-    var html = pr.groups.map(function (g, gi) {
-      var cards = g.items.map(function (it, si) {
-        return '<div class="card" draggable="true" data-g="' + gi + '" data-s="' + si + '" title="' + esc(it.alt || it.src) + '">' +
-          '<img src="' + esc(it.src) + '" alt="" loading="lazy" draggable="false">' +
-          '<span class="no">' + (si + 1) + '</span>' +
-          '<span class="mini">' +
-            '<button type="button" data-act="up" title="قدّم">↑</button>' +
-            '<button type="button" data-act="down" title="أخّر">↓</button>' +
-            '<button type="button" data-act="next" title="انقل للمجموعة اللي بعدها">→</button>' +
-          '</span>' +
-        '</div>';
-      }).join('');
-      return '<section class="group" data-g="' + gi + '">' +
-        '<div class="ghead" draggable="true" data-g="' + gi + '">' +
-          '<h3>' + esc(g.h.ar) + '</h3>' +
-          '<span class="cnt">' + g.items.length + ' تصميم</span>' +
-          '<span class="hint">اسحب التصميم أو عنوان المجموعة</span>' +
-        '</div>' +
-        '<div class="gbody" data-g="' + gi + '">' + cards + '</div>' +
-      '</section>';
-    }).join('');
-    $('board').innerHTML = html;
-    wire();
-  }
-
-  /* ---------- drag & drop ---------- */
-  var drag = null;
-  function clearMarks() {
-    document.querySelectorAll('.card.before,.card.after').forEach(function (c) { c.classList.remove('before', 'after'); });
-    document.querySelectorAll('.group.drop').forEach(function (g) { g.classList.remove('drop'); });
-    document.querySelectorAll('.ghead.ghover').forEach(function (g) { g.classList.remove('ghover'); });
-  }
-
-  function moveItem(gi, si, toG, toIdx) {
-    var pr = PROJECTS[state.cur];
-    if (!pr) return;
-    var it = pr.groups[gi].items.splice(si, 1)[0];
-    if (!it) return;
-    if (gi === toG && toIdx > si) toIdx--;
-    if (toIdx < 0) toIdx = 0;
-    pr.groups[toG].items.splice(toIdx, 0, it);
-    markDirty(true); renderBoard();
-  }
-  function moveGroup(gi, toIdx) {
-    var pr = PROJECTS[state.cur];
-    var g = pr.groups.splice(gi, 1)[0];
-    if (!g) return;
-    if (toIdx > gi) toIdx--;
-    pr.groups.splice(toIdx, 0, g);
-    markDirty(true); renderBoard();
-  }
-
-  function wire() {
-    var board = $('board');
-    board.querySelectorAll('.card').forEach(function (card) {
-      card.addEventListener('dragstart', function (e) {
-        var g = +card.getAttribute('data-g'), s = +card.getAttribute('data-s');
-        drag = { type: 'item', g: g, s: s };
-        card.classList.add('dragging');
-        e.dataTransfer.effectAllowed = 'move';
-        try { e.dataTransfer.setData('text/plain', 'item'); } catch (err) {}
-      });
-      card.addEventListener('dragend', function () { card.classList.remove('dragging'); drag = null; clearMarks(); });
-      card.addEventListener('dragover', function (e) {
-        if (!drag || drag.type !== 'item') return;
-        e.preventDefault(); e.stopPropagation();
-        clearMarks();
-        var r = card.getBoundingClientRect();
-        var before = (e.clientX > r.left + r.width / 2);
-        card.classList.add(before ? 'before' : 'after');
-      });
-      card.addEventListener('drop', function (e) {
-        if (!drag || drag.type !== 'item') return;
-        e.preventDefault(); e.stopPropagation();
-        var g = +card.getAttribute('data-g'), s = +card.getAttribute('data-s');
-        var r = card.getBoundingClientRect();
-        var before = (e.clientX > r.left + r.width / 2);
-        clearMarks();
-        moveItem(drag.g, drag.s, g, before ? s : s + 1);
-      });
-      card.querySelectorAll('.mini button').forEach(function (b) {
-        b.addEventListener('click', function (e) {
-          e.stopPropagation();
-          var pr = PROJECTS[state.cur];
-          var g = +card.getAttribute('data-g'), s = +card.getAttribute('data-s');
-          var act = b.getAttribute('data-act');
-          if (act === 'up' && s > 0) moveItem(g, s, g, s - 1);
-          else if (act === 'down' && s < pr.groups[g].items.length - 1) moveItem(g, s, g, s + 2);
-          else if (act === 'next') {
-            var to = (g + 1) % pr.groups.length;
-            moveItem(g, s, to, pr.groups[to].items.length);
-          }
-        });
-      });
-    });
-
-    board.querySelectorAll('.gbody').forEach(function (body) {
-      body.addEventListener('dragover', function (e) {
-        if (!drag || drag.type !== 'item') return;
-        e.preventDefault();
-        body.closest('.group').classList.add('drop');
-      });
-      body.addEventListener('dragleave', function () { body.closest('.group').classList.remove('drop'); });
-      body.addEventListener('drop', function (e) {
-        if (!drag || drag.type !== 'item') return;
-        e.preventDefault();
-        var g = +body.getAttribute('data-g');
-        var pr = PROJECTS[state.cur];
-        clearMarks();
-        moveItem(drag.g, drag.s, g, pr.groups[g].items.length);
-      });
-    });
-
-    board.querySelectorAll('.ghead').forEach(function (head) {
-      head.addEventListener('dragstart', function (e) {
-        drag = { type: 'group', g: +head.getAttribute('data-g') };
-        e.dataTransfer.effectAllowed = 'move';
-        try { e.dataTransfer.setData('text/plain', 'group'); } catch (err) {}
-      });
-      head.addEventListener('dragend', function () { drag = null; clearMarks(); });
-      head.addEventListener('dragover', function (e) {
-        if (!drag || drag.type !== 'group') return;
-        e.preventDefault(); e.stopPropagation();
-        clearMarks();
-        head.classList.add('ghover');
-      });
-      head.addEventListener('drop', function (e) {
-        if (!drag || drag.type !== 'group') return;
-        e.preventDefault(); e.stopPropagation();
-        var to = +head.getAttribute('data-g');
-        clearMarks();
-        if (to !== drag.g) moveGroup(drag.g, to);
-      });
-    });
-  }
-
-  /* ---------- token ---------- */
-  function token() { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } }
-  function setTokState(txt, ok) {
-    var el = $('tokState');
-    el.textContent = txt || '';
-    el.style.color = ok ? 'var(--ok)' : 'var(--muted)';
-  }
-  function refreshTokUI() {
-    var t = token();
-    $('tok').value = t ? '••••••••••••••••' : '';
-    if (t) setTokState('التوكن متسجل على المتصفح ده.', true);
-    else setTokState('مفيش توكن. من غير توكن مفيش حفظ ولا نشر.', false);
-  }
-
-  function gh(path, opts) {
-    var t = token();
-    if (!t) return Promise.reject(new Error('no-token'));
-    opts = opts || {};
-    opts.headers = Object.assign({
-      'Authorization': 'Bearer ' + t,
-      'Accept': 'application/vnd.github+json'
-    }, opts.headers || {});
-    return fetch(path.indexOf('http') === 0 ? path : API + path, opts);
-  }
-
-  function b64(str) {
+  function b64utf8(str) {
     var bytes = new TextEncoder().encode(str), bin = '';
     for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
     return btoa(bin);
   }
-
-  function testToken() {
-    if (!token()) { say('حط التوكن الأول.', 'err'); return Promise.resolve(false); }
-    say('بختبر التوكن…', 'info');
-    return gh('').then(function (r) {
-      if (r.status === 401) { say('التوكن غلط أو منتهي (401).', 'err'); return false; }
-      if (r.status === 403) { say('التوكن مالوش صلاحية على الريبو (403).', 'err'); return false; }
-      if (!r.ok) { say('الرد: ' + r.status, 'err'); return false; }
-      return r.json().then(function (j) {
-        var can = j.permissions && j.permissions.push;
-        say('التوكن شغال على ' + j.full_name + (can ? ' — عنده صلاحية كتابة ✓' : ' — بس من غير صلاحية كتابة ✗'), can ? 'ok' : 'err');
-        return !!can;
-      });
-    }).catch(function (e) { say('مش عارف أوصل لجيت هاب: ' + e.message, 'err'); return false; });
+  function fileB64(file) {
+    return new Promise(function (res, rej) {
+      var fr = new FileReader();
+      fr.onload = function () { res(String(fr.result).split(',')[1]); };
+      fr.onerror = function () { rej(new Error('قراءة الملف فشلت')); };
+      fr.readAsDataURL(file);
+    });
   }
 
-  function publish() {
-    if (!token()) { say('حط التوكن الأول — من غير توكن مفيش حفظ.', 'err'); return; }
-    var json = JSON.stringify(orderJson(), null, 2);
-    $('btnPublish').disabled = true;
-    say('بنشر…', 'info');
-    gh('/contents/' + PATH + '?ref=' + BRANCH + '&t=' + Date.now(), { cache: 'no-store' })
+  function ghUrl(path) { return 'https://api.github.com/repos/' + REPO + '/contents/' + path; }
+  function ghHeaders() {
+    return { Authorization: 'Bearer ' + S.token, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' };
+  }
+  function ghGet(path) {
+    return fetch(ghUrl(path) + '?ref=' + BRANCH + '&t=' + Date.now(), { headers: ghHeaders(), cache: 'no-store' })
       .then(function (r) {
         if (r.status === 404) return null;
-        if (r.status === 401) throw new Error('التوكن غلط (401)');
-        if (r.status === 403) throw new Error('مفيش صلاحية كتابة على الريبو (403)');
-        if (!r.ok) throw new Error('الرد: ' + r.status);
+        if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'المفتاح مش مقبول أو صلاحياته ناقصة' : 'GitHub ' + r.status);
         return r.json();
-      })
-      .then(function (cur) {
-        var body = { message: 'Update gallery order (admin)', content: b64(json), branch: BRANCH };
-        if (cur && cur.sha) body.sha = cur.sha;
-        return gh('/contents/' + PATH, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body)
-        });
-      })
-      .then(function (r) {
-        if (r.status === 401) throw new Error('التوكن غلط (401)');
-        if (r.status === 403) throw new Error('مفيش صلاحية كتابة (403)');
-        if (r.status === 409) throw new Error('حصل تعارض — جرّب تنشر تاني');
-        if (!r.ok) return r.text().then(function (t) { throw new Error('الرد: ' + r.status + ' ' + t.slice(0, 120)); });
-        return r.json();
-      })
-      .then(function (j) {
-        markDirty(false);
-        say('تم النشر ✓ — الترتيب اتكتب في الريبو والموقع هيتحدث خلال دقيقة تقريبًا.', 'ok');
-        $('footInfo').textContent = 'آخر نشر: ' + new Date().toLocaleTimeString('ar-EG');
-      })
-      .catch(function (e) {
-        say('فشل النشر: ' + e.message, 'err');
-        markDirty(true);
       });
   }
+  function ghPut(path, b64, msg, sha) {
+    var body = { message: msg, content: b64, branch: BRANCH };
+    if (sha) body.sha = sha;
+    return fetch(ghUrl(path), { method: 'PUT', headers: ghHeaders(), body: JSON.stringify(body) })
+      .then(function (r) {
+        if (!r.ok) return r.text().then(function (t) {
+          throw new Error(r.status === 401 || r.status === 403 ? 'المفتاح مش مقبول أو صلاحياته ناقصة' : 'GitHub ' + r.status + ' — ' + t.slice(0, 140));
+        });
+        return r.json();
+      });
+  }
+  function ghDel(path, msg) {
+    return ghGet(path).then(function (cur) {
+      if (!cur || !cur.sha) return null;
+      return fetch(ghUrl(path), { method: 'DELETE', headers: ghHeaders(), body: JSON.stringify({ message: msg, sha: cur.sha, branch: BRANCH }) })
+        .then(function (r) { if (!r.ok) throw new Error('delete ' + r.status); return r.json(); });
+    });
+  }
 
-  /* ---------- boot ---------- */
-  $('btnSaveTok').addEventListener('click', function () {
-    var v = $('tok').value.trim();
-    if (!v || /^•+$/.test(v)) { say('اكتب التوكن.', 'err'); return; }
-    try { localStorage.setItem(TOKEN_KEY, v); } catch (e) {}
-    refreshTokUI();
-    testToken();
+  function totalDesigns(p) {
+    return (p.galleries || []).reduce(function (a, g) { return a + (g.items ? g.items.length : 0); }, 0);
+  }
+
+  /* ---------------- load ---------------- */
+  function load() {
+    setBusy(true);
+    return fetch('content.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('content ' + r.status); return r.json(); })
+      .then(function (d) {
+        if (!d || !d.projects) throw new Error('ملف المحتوى مش سليم');
+        S.content = d;
+        if (S.sel >= d.projects.length) S.sel = 0;
+        S.gi = 0; S.dirty = false; S.dead = [];
+        render(); setStatus();
+      })
+      .catch(function (e) { toast('تحميل المحتوى فشل: ' + e.message, 'bad'); })
+      .then(function () { setBusy(false); });
+  }
+  function setBusy(b) {
+    S.busy = b;
+    document.querySelectorAll('#save,#reload,#backup,#addProject').forEach(function (x) { x.disabled = b; });
+    setStatus();
+  }
+
+  /* ---------------- save ---------------- */
+  function save() {
+    if (!S.token) { toast('لازم المفتاح الأول — من غير مفتاح مفيش حفظ', 'bad'); openGate(); return; }
+    if (S.busy) return;
+    setBusy(true);
+    var c = S.content;
+    c.projects.forEach(function (p) {
+      (p.galleries || []).forEach(function (g) {
+        var n = g.items.length;
+        g.n = { ar: n + ' تصميم', en: n + (n === 1 ? ' design' : ' designs') };
+      });
+    });
+    c.v = new Date().toISOString();
+    var body = JSON.stringify(c, null, 1);
+    var sha = null;
+    ghGet('content.json').then(function (cur) {
+      sha = cur && cur.sha;
+      return ghPut('content.json', b64utf8(body), 'Dashboard: update site content', sha);
+    }).then(function () {
+      var jobs = S.dead.slice();
+      S.dead = [];
+      return jobs.reduce(function (p, path) {
+        return p.then(function () { return ghDel(path, 'Dashboard: remove unused image ' + path).catch(function () { }); });
+      }, Promise.resolve());
+    }).then(function () {
+      S.dirty = false;
+      toast('اتنشر ✓ الموقع بيتحدّث خلال دقيقة', 'ok');
+    }).catch(function (e) {
+      toast('النشر فشل: ' + e.message, 'bad');
+    }).then(function () { setBusy(false); });
+  }
+
+  /* ---------------- sidebar ---------------- */
+  function renderSide() {
+    var box = $('#plist');
+    box.innerHTML = '';
+    (S.content.projects || []).forEach(function (p, i) {
+      var it = el('div', 'pitem' + (i === S.sel ? ' on' : ''));
+      it.innerHTML = '<div class="nm">' + esc((p.title && p.title.ar) || p.id) + '</div><div class="ct">' + totalDesigns(p) + '</div>';
+      it.onclick = function () { S.sel = i; S.gi = 0; render(); };
+      box.appendChild(it);
+    });
+  }
+
+  /* ---------------- field helpers ---------------- */
+  function biRow(label, obj, key, ta) {
+    var w = el('div', 'bi');
+    w.appendChild(el('label', 'bi-l', esc(label)));
+    if (!obj[key] || typeof obj[key] !== 'object') obj[key] = { ar: '', en: '' };
+    ['ar', 'en'].forEach(function (l) {
+      var f = el('div', 'bi-f');
+      f.appendChild(el('span', 'bi-t', l === 'ar' ? 'ع' : 'EN'));
+      var inp = document.createElement(ta ? 'textarea' : 'input');
+      if (ta) inp.rows = 3; else inp.type = 'text';
+      inp.dir = l === 'ar' ? 'rtl' : 'ltr';
+      inp.value = obj[key][l] || '';
+      inp.addEventListener('input', function () { obj[key][l] = inp.value; markDirty(); if (key === 'title') renderSide(); });
+      f.appendChild(inp);
+      w.appendChild(f);
+    });
+    return w;
+  }
+  function txtRow(label, obj, key, hint) {
+    var w = el('div', 'bi');
+    w.appendChild(el('label', 'bi-l', esc(label)));
+    var inp = document.createElement('input');
+    inp.type = 'text'; inp.value = obj[key] == null ? '' : obj[key];
+    if (hint) inp.placeholder = hint;
+    inp.addEventListener('input', function () { obj[key] = inp.value; markDirty(); });
+    w.appendChild(inp);
+    return w;
+  }
+  function plainRow(label, get, set, hint) {
+    var w = el('div', 'bi');
+    w.appendChild(el('label', 'bi-l', esc(label)));
+    var inp = document.createElement('input');
+    inp.type = 'text'; inp.value = get() || '';
+    if (hint) inp.placeholder = hint;
+    inp.addEventListener('input', function () { set(inp.value); markDirty(); });
+    w.appendChild(inp);
+    return w;
+  }
+
+  /* ---------------- editor ---------------- */
+  function render() {
+    renderSide();
+    var root = $('#editor');
+    root.innerHTML = '';
+    var p = S.content && S.content.projects[S.sel];
+    if (!p) { root.appendChild(el('div', 'hint', 'اختار مشروع من القايمة.')); setStatus(); return; }
+
+    /* head */
+    var head = el('div', 'ed-head');
+    var h = el('div');
+    h.appendChild(el('div', 'ed-id', esc(p.id) + ' · ' + totalDesigns(p) + ' تصميم · ' + (p.galleries || []).length + ' مجموعات'));
+    h.appendChild(el('h2', null, esc((p.title && p.title.ar) || 'بدون اسم')));
+    head.appendChild(h);
+    head.appendChild(el('div', 'spacer'));
+    var delP = el('button', 'btn-danger', 'حذف المشروع');
+    delP.onclick = function () {
+      if (!confirm('حذف مشروع «' + ((p.title && p.title.ar) || p.id) + '» بكل تصميماته؟\nهيتحذف من الموقع بعد النشر.')) return;
+      S.content.projects.splice(S.sel, 1);
+      S.sel = 0; S.gi = 0;
+      markDirty(); render();
+    };
+    head.appendChild(delP);
+    root.appendChild(head);
+
+    /* project fields */
+    var c1 = el('div', 'card');
+    c1.appendChild(el('h4', null, 'بيانات المشروع'));
+    var f = el('div', 'fields');
+    f.appendChild(biRow('اسم المشروع', p, 'title'));
+    f.appendChild(biRow('التصنيف', p, 'tag'));
+    f.appendChild(biRow('العميل', p, 'client'));
+    f.appendChild(biRow('الدور', p, 'role'));
+    f.appendChild(biRow('المدة', p, 'period'));
+    f.appendChild(biRow('المخرجات (نص)', p, 'out'));
+    f.appendChild(biRow('الوصف', p, 'blurb', true));
+    f.appendChild(txtRow('صورة الغلاف', p, 'cover', 'cover.webp'));
+    f.appendChild(plainRow('صور مصغّرة (بينها فاصلة)', function () { return (p.thumbs || []).join(', '); }, function (v) {
+      p.thumbs = v.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+    }, 'th-1.webp, th-2.webp'));
+    c1.appendChild(f);
+
+    var actual = totalDesigns(p), stated = parseInt(String((p.out && p.out.ar) || '').replace(/[^\d]/g, ''), 10);
+    if (!isNaN(stated) && stated !== actual) {
+      c1.appendChild(el('div', 'warn', 'نص المخرجات مكتوب فيه ' + stated + '، والعدد الفعلي دلوقتي ' + actual + ' تصميم — عدّل النص قبل النشر.'));
+    }
+    root.appendChild(c1);
+
+    /* approach */
+    var c2 = el('div', 'card');
+    var h2 = el('h4', null, 'إيه اللي اتعمل');
+    h2.appendChild(el('span', 'spacer'));
+    var addA = el('button', 'btn-sm', '＋ نقطة');
+    addA.onclick = function () { p.approach = p.approach || []; p.approach.push({ t: { ar: '', en: '' }, b: { ar: '', en: '' } }); markDirty(); render(); };
+    h2.appendChild(addA);
+    c2.appendChild(h2);
+    (p.approach || []).forEach(function (a, ai) {
+      var box = el('div', 'appr');
+      var row = el('div', 'row');
+      var rm = el('button', 'btn-sm btn-danger', 'حذف');
+      rm.onclick = function () { p.approach.splice(ai, 1); markDirty(); render(); };
+      row.appendChild(rm);
+      box.appendChild(biRow('العنوان', a, 't'));
+      box.appendChild(biRow('النص', a, 'b', true));
+      box.appendChild(row);
+      c2.appendChild(box);
+    });
+    if (!(p.approach || []).length) c2.appendChild(el('div', 'hint', 'مفيش نقاط.'));
+    root.appendChild(c2);
+
+    /* groups */
+    var c3 = el('div', 'card');
+    var h3 = el('h4', null, 'المجموعات');
+    h3.appendChild(el('span', 'spacer'));
+    var addG = el('button', 'btn-sm', '＋ مجموعة');
+    addG.onclick = function () {
+      p.galleries = p.galleries || [];
+      p.galleries.push({ h: { ar: 'مجموعة جديدة', en: 'New group' }, n: { ar: '0 تصميم', en: '0 designs' }, block: true, items: [] });
+      S.gi = p.galleries.length - 1;
+      markDirty(); render();
+    };
+    h3.appendChild(addG);
+    c3.appendChild(h3);
+
+    (p.galleries || []).forEach(function (g, gi) {
+      var box = el('div', 'grp' + (gi === S.gi ? ' on' : ''));
+      var top = el('div', 'grp-top');
+      var names = el('div', 'grp-name');
+      ['ar', 'en'].forEach(function (l) {
+        var inp = document.createElement('input');
+        inp.type = 'text'; inp.dir = l === 'ar' ? 'rtl' : 'ltr';
+        if (!g.h) g.h = { ar: '', en: '' };
+        inp.value = g.h[l] || '';
+        inp.addEventListener('input', function () { g.h[l] = inp.value; markDirty(); });
+        inp.addEventListener('focus', function () { if (S.gi !== gi) { S.gi = gi; render(); } });
+        names.appendChild(inp);
+      });
+      top.appendChild(names);
+      top.appendChild(el('span', 'ct', (g.items || []).length + ' تصميم'));
+
+      var bOpen = el('button', 'btn-sm', gi === S.gi ? 'مفتوحة' : 'افتح');
+      bOpen.onclick = function () { S.gi = gi; render(); };
+      top.appendChild(bOpen);
+
+      var bUp = el('button', 'btn-sm', '▲');
+      bUp.title = 'طلّع المجموعة';
+      bUp.disabled = gi === 0;
+      bUp.onclick = function () {
+        var arr = p.galleries;
+        var t = arr[gi - 1]; arr[gi - 1] = arr[gi]; arr[gi] = t;
+        S.gi = gi - 1; markDirty(); render();
+      };
+      top.appendChild(bUp);
+
+      var bDn = el('button', 'btn-sm', '▼');
+      bDn.title = 'نزّل المجموعة';
+      bDn.disabled = gi === p.galleries.length - 1;
+      bDn.onclick = function () {
+        var arr = p.galleries;
+        var t = arr[gi + 1]; arr[gi + 1] = arr[gi]; arr[gi] = t;
+        S.gi = gi + 1; markDirty(); render();
+      };
+      top.appendChild(bDn);
+
+      var bDel = el('button', 'btn-sm btn-danger', '✕');
+      bDel.title = 'حذف المجموعة';
+      bDel.onclick = function () {
+        if (!confirm('حذف المجموعة «' + (g.h.ar || '') + '» و' + (g.items || []).length + ' تصميم جواها؟')) return;
+        (g.items || []).forEach(function (it) { if (String(it[0]).indexOf('uploads/') === 0) S.dead.push(it[0]); });
+        p.galleries.splice(gi, 1);
+        if (S.gi >= p.galleries.length) S.gi = Math.max(0, p.galleries.length - 1);
+        markDirty(); render();
+      };
+      top.appendChild(bDel);
+      box.appendChild(top);
+
+      if (gi === S.gi) box.appendChild(designsBlock(p, g));
+      c3.appendChild(box);
+    });
+    if (!(p.galleries || []).length) c3.appendChild(el('div', 'hint', 'مفيش مجموعات. دوس «＋ مجموعة».'));
+    root.appendChild(c3);
+
+    setStatus();
+  }
+
+  /* ---------------- designs of a group ---------------- */
+  function designsBlock(p, g) {
+    var wrap = el('div');
+    var grid = el('div', 'dgrid');
+    (g.items || []).forEach(function (it, ii) {
+      var d = el('div', 'dcard');
+      var img = document.createElement('img');
+      img.src = it[0]; img.loading = 'lazy'; img.alt = '';
+      d.appendChild(img);
+      var body = el('div', 'body');
+
+      var cap = document.createElement('input');
+      cap.type = 'text'; cap.value = it[1] || ''; cap.dir = 'rtl';
+      cap.placeholder = 'الوصف';
+      cap.addEventListener('input', function () { it[1] = cap.value; markDirty(); });
+      body.appendChild(cap);
+
+      var sel = document.createElement('select');
+      [['sq', 'مربع'], ['pt', 'طولي 4:5'], ['tl', 'طويل'], ['wd', 'عريض']].forEach(function (o) {
+        var op = document.createElement('option');
+        op.value = o[0]; op.textContent = o[1];
+        if (it[2] === o[0]) op.selected = true;
+        sel.appendChild(op);
+      });
+      sel.addEventListener('change', function () { it[2] = sel.value; markDirty(); });
+      body.appendChild(sel);
+
+      var row = el('div', 'row');
+      var up = el('button', null, '▲'); up.disabled = ii === 0;
+      up.onclick = function () { var a = g.items; var t = a[ii - 1]; a[ii - 1] = a[ii]; a[ii] = t; markDirty(); render(); };
+      var dn = el('button', null, '▼'); dn.disabled = ii === g.items.length - 1;
+      dn.onclick = function () { var a = g.items; var t = a[ii + 1]; a[ii + 1] = a[ii]; a[ii] = t; markDirty(); render(); };
+      var rm = el('button', 'btn-danger', '✕');
+      rm.title = 'حذف التصميم';
+      rm.onclick = function () {
+        if (!confirm('حذف التصميم «' + (it[1] || it[0]) + '»؟')) return;
+        if (String(it[0]).indexOf('uploads/') === 0) S.dead.push(it[0]);
+        g.items.splice(ii, 1);
+        markDirty(); render();
+      };
+      row.appendChild(up); row.appendChild(dn); row.appendChild(rm);
+      body.appendChild(row);
+      d.appendChild(body);
+      grid.appendChild(d);
+    });
+    if (!(g.items || []).length) grid.appendChild(el('div', 'hint', 'المجموعة فاضية — ضيف تصميم من تحت.'));
+    wrap.appendChild(grid);
+    wrap.appendChild(addDesignBox(p, g));
+    return wrap;
+  }
+
+  function addDesignBox(p, g) {
+    var box = el('div', 'addbox');
+    box.appendChild(el('div', 'lbl', 'إضافة تصميم'));
+    var grid = el('div', 'grid');
+
+    var fWrap = el('div');
+    fWrap.appendChild(el('label', 'lbl', 'صورة التصميم'));
+    var file = document.createElement('input');
+    file.type = 'file'; file.accept = 'image/*';
+    fWrap.appendChild(file);
+    grid.appendChild(fWrap);
+
+    var cWrap = el('div');
+    cWrap.appendChild(el('label', 'lbl', 'الوصف'));
+    var cap = document.createElement('input');
+    cap.type = 'text'; cap.dir = 'rtl'; cap.placeholder = 'مثال: عرض العمرة — 39,000';
+    cWrap.appendChild(cap);
+    grid.appendChild(cWrap);
+
+    var sWrap = el('div');
+    sWrap.appendChild(el('label', 'lbl', 'المقاس'));
+    var size = document.createElement('select');
+    [['auto', 'تلقائي من الصورة'], ['sq', 'مربع'], ['pt', 'طولي 4:5'], ['tl', 'طويل'], ['wd', 'عريض']].forEach(function (o) {
+      var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; size.appendChild(op);
+    });
+    sWrap.appendChild(size);
+    grid.appendChild(sWrap);
+
+    var btn = el('button', 'btn-ol', 'أضف');
+    grid.appendChild(btn);
+    box.appendChild(grid);
+
+    var prev = el('div', 'prev');
+    box.appendChild(prev);
+    var chosen = null, autoSize = 'sq';
+
+    file.addEventListener('change', function () {
+      chosen = file.files && file.files[0] || null;
+      prev.innerHTML = '';
+      if (!chosen) return;
+      var url = URL.createObjectURL(chosen);
+      var im = document.createElement('img'); im.src = url;
+      im.onload = function () {
+        autoSize = pickSize(im.naturalWidth, im.naturalHeight);
+        prev.innerHTML = '';
+        var im2 = document.createElement('img'); im2.src = url;
+        prev.appendChild(im2);
+        prev.appendChild(el('span', null, chosen.name + ' · ' + im.naturalWidth + '×' + im.naturalHeight + ' · المقاس التلقائي: ' + labelOf(autoSize) + (chosen.size > 2e6 ? ' · الملف كبير (' + Math.round(chosen.size / 1e6) + 'MB)' : '')));
+      };
+      prev.appendChild(im);
+      prev.appendChild(el('span', null, chosen.name));
+    });
+
+    btn.onclick = function () {
+      if (!S.token) { toast('لازم المفتاح الأول', 'bad'); openGate(); return; }
+      if (!chosen) { toast('اختار صورة الأول', 'bad'); return; }
+      btn.disabled = true; btn.textContent = 'بيرفع…';
+      setBusy(true);
+      uploadImage(chosen).then(function (path) {
+        g.items = g.items || [];
+        g.items.push([path, cap.value.trim() || chosen.name.replace(/\.[^.]+$/, ''), size.value === 'auto' ? autoSize : size.value]);
+        markDirty();
+        toast('اتضاف — دوس «نشر التعديلات» عشان يظهر على الموقع', 'ok');
+        render();
+      }).catch(function (e) {
+        toast('رفع الصورة فشل: ' + e.message, 'bad');
+        btn.disabled = false; btn.textContent = 'أضف';
+      }).then(function () { setBusy(false); });
+    };
+    return box;
+  }
+  function labelOf(s) { return { sq: 'مربع', pt: 'طولي 4:5', tl: 'طويل', wd: 'عريض' }[s] || s; }
+  function pickSize(w, h) {
+    var r = w / h;
+    if (r >= 1.6) return 'wd';
+    if (r <= 0.72) return 'tl';
+    if (r < 0.95) return 'pt';
+    return 'sq';
+  }
+
+  function uploadImage(file) {
+    var ext = (String(file.name).split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (['jpg', 'jpeg', 'png', 'webp', 'gif', 'avif', 'svg'].indexOf(ext) < 0) ext = 'png';
+    var base = String(file.name).replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 36) || 'design';
+    var path = 'uploads/' + base + '-' + Math.random().toString(36).slice(2, 6) + '.' + ext;
+    return fileB64(file).then(function (b64) {
+      return ghPut(path, b64, 'Dashboard: upload ' + path, null);
+    }).then(function () { return path; });
+  }
+
+  /* ---------------- add project ---------------- */
+  function addProject() {
+    var name = prompt('اسم المشروع (عربي):', '');
+    if (name === null) return;
+    name = name.trim();
+    if (!name) { toast('الاسم فاضي', 'bad'); return; }
+    var en = prompt('الاسم بالإنجليزي:', '') || name;
+    var id = 'p' + Date.now().toString(36);
+    S.content.projects.push({
+      id: id,
+      cover: '', thumbs: [],
+      tag: { ar: '', en: '' },
+      title: { ar: name, en: en },
+      client: { ar: '', en: '' },
+      role: { ar: 'من الفكرة للتنفيذ', en: 'Concept to delivery' },
+      out: { ar: '0 تصميم', en: '0 designs' },
+      period: { ar: '', en: '' },
+      blurb: { ar: '', en: '' },
+      approach: [],
+      galleries: [{ h: { ar: 'المجموعة الأولى', en: 'Group 1' }, n: { ar: '0 تصميم', en: '0 designs' }, block: true, items: [] }]
+    });
+    S.sel = S.content.projects.length - 1;
+    S.gi = 0;
+    markDirty(); render();
+    toast('اتضاف — كمّل بياناته وانشر', 'ok');
+  }
+
+  /* ---------------- backup ---------------- */
+  function backup() {
+    var blob = new Blob([JSON.stringify(S.content, null, 1)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'content-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('نزّلت نسخة من المحتوى', 'ok');
+  }
+
+  /* ---------------- token gate ---------------- */
+  function openGate() { $('#gate').classList.remove('hide'); $('#gateToken').focus(); }
+  function closeGate() { $('#gate').classList.add('hide'); }
+  function applyToken(tk) {
+    S.token = tk || '';
+    if (S.token) localStorage.setItem(LSK, S.token); else localStorage.removeItem(LSK);
+    $('#token').value = S.token ? '••••••••••••' : '';
+    $('#clearKey').classList.toggle('hide', !S.token);
+    setStatus();
+  }
+
+  /* ---------------- wire ---------------- */
+  $('#save').onclick = save;
+  $('#reload').onclick = function () {
+    if (S.dirty && !confirm('فيه تعديلات مش منشورة هتضيع. تحميل المحتوى من الموقع من جديد؟')) return;
+    load();
+  };
+  $('#backup').onclick = backup;
+  $('#addProject').onclick = addProject;
+  $('#saveKey').onclick = function () {
+    var v = $('#token').value.trim();
+    if (!v || v.indexOf('•') === 0) { toast('اكتب المفتاح', 'bad'); return; }
+    applyToken(v); toast('اتحفظ المفتاح على الجهاز ده', 'ok');
+  };
+  $('#clearKey').onclick = function () { applyToken(''); toast('اتمسح المفتاح', 'ok'); };
+  $('#gateOk').onclick = function () {
+    var v = $('#gateToken').value.trim();
+    if (!v) return;
+    applyToken(v); closeGate();
+    load();
+  };
+  $('#gateToken').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#gateOk').click(); });
+  window.addEventListener('beforeunload', function (e) {
+    if (S.dirty) { e.preventDefault(); e.returnValue = ''; }
   });
-  $('btnClearTok').addEventListener('click', function () {
-    try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
-    refreshTokUI();
-    say('اتمسح من المتصفح.', 'info');
-  });
-  $('btnTest').addEventListener('click', testToken);
-  $('btnPublish').addEventListener('click', publish);
-  $('btnReload').addEventListener('click', function () { location.reload(); });
 
-  refreshTokUI();
-  renderProjects();
-  renderBoard();
-
-  fetch(PATH + '?t=' + Date.now(), { cache: 'no-store' })
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (o) {
-      if (!o) return;
-      applyOrderToModel(o);
-      renderProjects(); renderBoard();
-      if (o.updated) $('footInfo').textContent = 'آخر ترتيب منشور: ' + new Date(o.updated).toLocaleString('ar-EG');
-    })
-    .catch(function () {});
+  /* ---------------- go ---------------- */
+  applyToken(S.token);
+  load().then(function () { if (!S.token) openGate(); });
 })();
 </script>
 </body>
