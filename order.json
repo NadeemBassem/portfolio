@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-20T00:46:58.750Z",
+  "updated": "2026-12-20T00:48:35.703Z",
   "projects": {
     "islam": {
       "groups": [
@@ -39,6 +39,24 @@
     },
     "odyssey": {
       "groups": [
+        {
+          "g": 0,
+          "items": [
+            "oy-56.webp",
+            "oy-67.webp",
+            "oy-66.webp",
+            "oy-68.webp",
+            "oy-69.webp",
+            "oy-11.webp",
+            "oy-61.webp",
+            "oy-9.webp",
+            "oy-2.webp",
+            "oy-1.webp",
+            "oy-3.webp",
+            "oy-7.webp",
+            "oy-8.webp"
+          ]
+        },
         {
           "g": 1,
           "items": [
@@ -104,24 +122,6 @@
             "oy-81.webp",
             "oy-28.webp",
             "oy-63.webp"
-          ]
-        },
-        {
-          "g": 0,
-          "items": [
-            "oy-56.webp",
-            "oy-67.webp",
-            "oy-66.webp",
-            "oy-68.webp",
-            "oy-69.webp",
-            "oy-11.webp",
-            "oy-61.webp",
-            "oy-9.webp",
-            "oy-2.webp",
-            "oy-1.webp",
-            "oy-3.webp",
-            "oy-7.webp",
-            "oy-8.webp"
           ]
         },
         {
