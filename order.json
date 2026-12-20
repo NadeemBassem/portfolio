@@ -1,4 +1,208 @@
 {
   "version": 1,
-  "projects": {}
+  "updated": "2026-12-20T00:46:58.750Z",
+  "projects": {
+    "islam": {
+      "groups": [
+        {
+          "g": 0,
+          "items": [
+            "first-visit-dark.webp",
+            "first-visit-light.webp",
+            "first-visit-eye.webp",
+            "myths-facts.webp",
+            "ask-answer.webp",
+            "reviews-say.webp",
+            "review-01.webp",
+            "review-02.webp",
+            "review-03.webp",
+            "review-04.webp",
+            "instagram.webp"
+          ]
+        },
+        {
+          "g": 1,
+          "items": [
+            "summary-cover.webp",
+            "summary-01.webp",
+            "summary-02.webp"
+          ]
+        },
+        {
+          "g": 2,
+          "items": [
+            "video-cavitation.webp",
+            "video-review.webp"
+          ]
+        }
+      ]
+    },
+    "odyssey": {
+      "groups": [
+        {
+          "g": 1,
+          "items": [
+            "oy-21.webp",
+            "oy-20.webp",
+            "oy-24.webp",
+            "oy-19.webp"
+          ]
+        },
+        {
+          "g": 2,
+          "items": [
+            "oy-70.webp",
+            "oy-35.webp",
+            "oy-60.webp",
+            "oy-36.webp",
+            "oy-38.webp",
+            "oy-40.webp",
+            "oy-71.webp",
+            "oy-37.webp",
+            "oy-39.webp",
+            "oy-54.webp",
+            "oy-80.webp",
+            "oy-78.webp",
+            "oy-58.webp",
+            "oy-77.webp",
+            "oy-79.webp"
+          ]
+        },
+        {
+          "g": 3,
+          "items": [
+            "oy-47.webp",
+            "oy-45.webp",
+            "oy-48.webp",
+            "oy-41.webp",
+            "oy-49.webp",
+            "oy-43.webp",
+            "oy-44.webp",
+            "oy-46.webp",
+            "oy-42.webp",
+            "oy-55.webp"
+          ]
+        },
+        {
+          "g": 4,
+          "items": [
+            "oy-34.webp",
+            "oy-23.webp",
+            "oy-22.webp"
+          ]
+        },
+        {
+          "g": 5,
+          "items": [
+            "oy-30.webp",
+            "oy-27.webp",
+            "oy-29.webp",
+            "oy-65.webp",
+            "oy-50.webp",
+            "oy-57.webp",
+            "oy-64.webp",
+            "oy-81.webp",
+            "oy-28.webp",
+            "oy-63.webp"
+          ]
+        },
+        {
+          "g": 0,
+          "items": [
+            "oy-56.webp",
+            "oy-67.webp",
+            "oy-66.webp",
+            "oy-68.webp",
+            "oy-69.webp",
+            "oy-11.webp",
+            "oy-61.webp",
+            "oy-9.webp",
+            "oy-2.webp",
+            "oy-1.webp",
+            "oy-3.webp",
+            "oy-7.webp",
+            "oy-8.webp"
+          ]
+        },
+        {
+          "g": 6,
+          "items": [
+            "oy-59.webp",
+            "oy-72.webp",
+            "oy-76.webp",
+            "oy-75.webp",
+            "oy-74.webp",
+            "oy-53.webp",
+            "oy-73.webp",
+            "oy-33.webp",
+            "oy-5.webp",
+            "oy-18.webp",
+            "oy-32.webp",
+            "oy-31.webp"
+          ]
+        }
+      ]
+    },
+    "wahed": {
+      "groups": [
+        {
+          "g": 0,
+          "items": [
+            "wa-01.webp",
+            "wa-02.webp",
+            "wa-03.webp",
+            "wa-04.webp",
+            "wa-05.webp",
+            "wa-06.webp",
+            "wa-07.webp",
+            "wa-08.webp",
+            "wa-09.webp",
+            "wa-10.webp",
+            "wa-11.webp",
+            "wa-12.webp",
+            "wa-13.webp",
+            "wa-14.webp",
+            "wa-15.webp",
+            "wa-16.webp",
+            "wa-17.webp",
+            "wa-18.webp",
+            "wa-19.webp",
+            "wa-20.webp",
+            "wa-21.webp",
+            "wa-23.webp",
+            "wa-24.webp",
+            "wa-25.webp",
+            "wa-26.webp"
+          ]
+        },
+        {
+          "g": 1,
+          "items": [
+            "wa-22.webp"
+          ]
+        },
+        {
+          "g": 2,
+          "items": [
+            "wa-27.webp",
+            "wa-28.webp",
+            "wa-29.webp",
+            "wa-30.webp",
+            "wa-31.webp",
+            "wa-32.webp"
+          ]
+        },
+        {
+          "g": 3,
+          "items": [
+            "wa-33.webp",
+            "wa-34.webp",
+            "wa-35.webp",
+            "wa-36.webp",
+            "wa-37.webp"
+          ]
+        }
+      ]
+    }
+  }
 }
