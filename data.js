@@ -6,9 +6,22 @@ window.SITE = {
   whatsapp: '201092709804',
   whatsappText: { ar: 'أهلاً نديم، شفت البورتفوليو وحابب نتكلم عن شغل.', en: 'Hi Nadeem, I saw your portfolio and would like to talk about a project.' },
   marquee: [
-    'cover.webp','od-01-umrah-kaaba.webp','wa-03.webp','myths-facts.webp','od-11-tickets.webp',
-    'wa-07.webp','reviews-say.webp','od-09-team-profile.webp','wa-13.webp','video-review.webp',
-    'wa-22.webp','first-visit-dark.webp','od-07-midyear-offer.webp','wa-34.webp','ask-answer.webp','od-02-umrah-flight.webp'
+    'is-01.webp',
+    'is-04.webp',
+    'is-07.webp',
+    'is-10.webp',
+    'is-13.webp',
+    'oy-56.webp',
+    'oy-3.webp',
+    'oy-36.webp',
+    'oy-77.webp',
+    'oy-34.webp',
+    'oy-28.webp',
+    'wa-06.webp',
+    'wa-02.webp',
+    'wa-29.webp',
+    'wa-05.webp',
+    'wa-21.webp'
   ]
 };
 
